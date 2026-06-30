@@ -120,6 +120,10 @@ func face_xz(x: float, z: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# Esc always frees the mouse so you never get trapped in the window. Click recaptures.
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		# First click grabs the mouse; once captured, left-click fires the ki pulse.
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
