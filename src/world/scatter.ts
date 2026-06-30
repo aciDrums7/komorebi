@@ -8,7 +8,7 @@ import {
   Object3D,
   Color,
 } from 'three';
-import { height, slope, hash2, WATER_LEVEL } from './heightField';
+import { height, slope, hash2, WATER_LEVEL, getSpawn, SPAWN_CLEARING_RADIUS } from './heightField';
 import { GRID_RADIUS, CHUNK_SIZE } from './terrain';
 
 // Deterministic low-poly scatter: pine-like trees on the emerald belt, rocks on
@@ -33,6 +33,8 @@ function gather(): { trees: Placement[]; rocks: Placement[] } {
   const rocks: Placement[] = [];
   const extent = (GRID_RADIUS + 0.5) * CHUNK_SIZE;
   const step = 5.5;
+  const spawn = getSpawn();
+  const clearSq = SPAWN_CLEARING_RADIUS * SPAWN_CLEARING_RADIUS;
   for (let gz = -extent; gz <= extent; gz += step) {
     for (let gx = -extent; gx <= extent; gx += step) {
       const ix = Math.round(gx / step);
@@ -40,6 +42,10 @@ function gather(): { trees: Placement[]; rocks: Placement[] } {
       const h = hash2(ix, iz);
       const jx = gx + (hash2(ix + 91, iz) - 0.5) * step;
       const jz = gz + (hash2(ix, iz + 53) - 0.5) * step;
+      // Keep the spawn clearing open — never spawn the player inside a trunk.
+      const sdx = jx - spawn.x;
+      const sdz = jz - spawn.z;
+      if (sdx * sdx + sdz * sdz < clearSq) continue;
       const y = height(jx, jz);
       const sl = slope(jx, jz);
 

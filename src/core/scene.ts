@@ -6,7 +6,7 @@ import {
   Color,
   HemisphereLight,
   DirectionalLight,
-  ACESFilmicToneMapping,
+  NoToneMapping,
   SRGBColorSpace,
 } from 'three';
 
@@ -38,8 +38,9 @@ export function createStage(mount: HTMLElement): Stage {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = SRGBColorSpace;
-  renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  // Tone mapping is owned by the postprocessing ToneMappingEffect (see
+  // core/postprocess.ts); the renderer must stay neutral to avoid double-mapping.
+  renderer.toneMapping = NoToneMapping;
   mount.appendChild(renderer.domElement);
 
   // Soft sky/ground bounce — emerald ground tint lifts the shadows.

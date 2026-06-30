@@ -8,13 +8,14 @@ import {
   AdditiveBlending,
   Vector3,
 } from 'three';
-import { height, hash2 } from './heightField';
-import { GRID_RADIUS, CHUNK_SIZE } from './terrain';
+import { height, FUJI_CENTER_X, FUJI_CENTER_Z, fujiSummitY } from './heightField';
+import { createPagoda } from './pagoda';
 
-// Landmarks — the discovery hook. Golden light beams on prominent peaks, each
-// marked by a vermilion torii. Visible from across the world through the fog;
-// they pull the player forward. The proximity-intensity logic is the seam where
-// collectibles / zen-mode reveals plug in later.
+// Landmarks — the discovery hook. A golden beam crowns Mount Fuji's summit
+// (visible from everywhere, the mountain you walk toward); a vermilion pagoda
+// stands on the sightline between spawn and the peak for the iconic framed
+// vista; a couple of torii mark quieter spots. Beams brighten as the player
+// nears — the seam where collectibles / zen-mode reveals plug in later.
 
 interface Beam {
   mat: MeshBasicMaterial;
@@ -26,44 +27,43 @@ export class Landmarks {
   private beams: Beam[] = [];
 
   constructor() {
-    const extent = (GRID_RADIUS + 0.5) * CHUNK_SIZE;
-    const cell = 64;
-    for (let gz = -extent; gz <= extent; gz += cell) {
-      for (let gx = -extent; gx <= extent; gx += cell) {
-        const ix = Math.round(gx / cell);
-        const iz = Math.round(gz / cell);
-        const h = hash2(ix * 17, iz * 31);
-        // Jittered site, only on genuine highlands, sparse.
-        const x = gx + (hash2(ix + 5, iz) - 0.5) * cell * 0.6;
-        const z = gz + (hash2(ix, iz + 5) - 0.5) * cell * 0.6;
-        const y = height(x, z);
-        if (y > 34 && h > 0.72) this.placeSite(x, y, z);
-      }
-    }
-    // Guarantee at least one beam near spawn so the hook always reads.
-    if (this.beams.length === 0) {
-      const x = 120, z = -90;
-      this.placeSite(x, height(x, z), z);
+    // Hero: Mount Fuji summit beam — tall and bright, the anchor of the world.
+    this.addBeam(FUJI_CENTER_X, fujiSummitY(), FUJI_CENTER_Z, 200, 0.3);
+
+    // Vermilion pagoda framed in front of Fuji (slightly off the dead-centre
+    // line so it doesn't fully occlude the peak), with its own softer beam.
+    const px = 10, pz = -62;
+    const py = height(px, pz);
+    this.group.add(createPagoda(px, py, pz, Math.PI));
+    this.addBeam(px, py, pz, 110, 0.18);
+
+    // Two torii at quieter spots on land.
+    for (const [tx, tz] of [[-78, -18], [86, -64]] as const) {
+      const ty = height(tx, tz);
+      this.group.add(this.buildTorii(tx, ty, tz, height(tx + 1, tz)));
+      this.addBeam(tx, ty, tz, 80, 0.14);
     }
   }
 
-  private placeSite(x: number, y: number, z: number) {
-    // Golden beam.
-    const beamGeo = new CylinderGeometry(0.7, 0.7, 140, 8, 1, true);
-    const beamMat = new MeshBasicMaterial({
+  // Fuji summit — the grand vista the player is oriented toward at spawn.
+  get hero(): Vector3 {
+    return new Vector3(FUJI_CENTER_X, fujiSummitY(), FUJI_CENTER_Z);
+  }
+
+  private addBeam(x: number, y: number, z: number, h: number, baseOpacity: number) {
+    const geo = new CylinderGeometry(0.7, 0.7, h, 8, 1, true);
+    const mat = new MeshBasicMaterial({
       color: 0xf2c863,
       transparent: true,
-      opacity: 0.22,
+      opacity: baseOpacity,
       blending: AdditiveBlending,
       depthWrite: false,
     });
-    const beam = new Mesh(beamGeo, beamMat);
-    beam.position.set(x, y + 70, z);
+    const beam = new Mesh(geo, mat);
+    beam.position.set(x, y + h / 2, z);
+    beam.renderOrder = 2;
     this.group.add(beam);
-    this.beams.push({ mat: beamMat, pos: new Vector3(x, y, z) });
-
-    // Vermilion torii at the base.
-    this.group.add(this.buildTorii(x, y, z, hash2(Math.round(x), Math.round(z)) * Math.PI));
+    this.beams.push({ mat, pos: new Vector3(x, y, z) });
   }
 
   private buildTorii(x: number, y: number, z: number, rot: number): Group {
@@ -80,7 +80,7 @@ export class Landmarks {
     return torii;
   }
 
-  // Nearest landmark to a point (used to orient the player at spawn).
+  // Nearest landmark to a point.
   nearest(x: number, z: number): Vector3 | null {
     let best: Vector3 | null = null;
     let bestD = Infinity;
@@ -99,9 +99,8 @@ export class Landmarks {
   update(playerPos: Vector3, t: number) {
     for (const b of this.beams) {
       const d = playerPos.distanceTo(b.pos);
-      // Brighten as the player nears; everyone gets a slow shared shimmer.
       const near = Math.max(0, 1 - d / 90);
-      b.mat.opacity = 0.18 + near * 0.4 + Math.sin(t * 1.5) * 0.04;
+      b.mat.opacity = 0.14 + near * 0.4 + Math.sin(t * 1.5) * 0.04;
     }
   }
 }

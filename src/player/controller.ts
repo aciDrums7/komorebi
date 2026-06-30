@@ -1,5 +1,5 @@
 import { Object3D, Vector3, PerspectiveCamera, Scene, MathUtils } from 'three';
-import { height, slope, WATER_LEVEL } from '../world/heightField';
+import { height, getSpawn } from '../world/heightField';
 
 // First-person walker on a camera rig. The rig is a yaw → pitch → camera chain
 // with the camera at boom distance 0 (first person). Setting boomDistance > 0
@@ -31,9 +31,8 @@ export class PlayerController {
     private dom: HTMLElement,
     private halfExtent: number,
   ) {
-    // Spawn on a gentle, scenic vantage (dry land, easy slope, open view) rather
-    // than wherever the origin happens to fall.
-    const spot = findSpawn();
+    // Spawn in the shared open clearing (dry, gentle, north-of-Fuji vista).
+    const spot = getSpawn();
     this.position.set(spot.x, height(spot.x, spot.z) + EYE, spot.z);
     this.yaw = Math.PI * 0.15;
 
@@ -125,28 +124,4 @@ export class PlayerController {
     this.yawObject.rotation.y = this.yaw;
     this.pitchObject.rotation.x = this.pitch;
   }
-}
-
-// Pick a pleasant starting spot: dry land above the shoreline, gentle slope (no
-// spawning inside a cliff face), as open as we can find within a small radius of
-// origin. Deterministic — scans a fixed spiral, keeps the best-scoring cell.
-function findSpawn(): { x: number; z: number } {
-  let best = { x: 0, z: 0 };
-  let bestScore = -Infinity;
-  for (let r = 8; r <= 140; r += 8) {
-    for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
-      const x = Math.cos(a) * r;
-      const z = Math.sin(a) * r;
-      const y = height(x, z);
-      if (y < WATER_LEVEL + 2.5 || y > 22) continue; // dry, below treeline
-      const s = slope(x, z);
-      // Prefer flat, mid-elevation ground; mild bonus for a bit of height (view).
-      const score = -s * 4 - Math.abs(y - 8) * 0.15;
-      if (score > bestScore) {
-        bestScore = score;
-        best = { x, z };
-      }
-    }
-  }
-  return best;
 }

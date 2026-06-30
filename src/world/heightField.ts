@@ -29,9 +29,34 @@ const noiseDetail = createNoise2D(rng);
 
 export const WATER_LEVEL = 0;
 
-// Multi-octave fractal terrain. Large rolling features + ridged mountains +
-// fine detail. Tuned so low basins fall below WATER_LEVEL (lakes / rivers) and
-// a few peaks break the treeline into bare rock and snow.
+// --- Mount Fuji preset ------------------------------------------------------
+// A single dominant, near-symmetric stratovolcano south of spawn: the sacred
+// mountain that anchors the vista and pulls the player forward, echoing the
+// Fuji Five Lakes. Snow cap, concave flanks, a hint of crater.
+export const FUJI_CENTER_X = 0;
+export const FUJI_CENTER_Z = -180;
+const FUJI_BASE_RADIUS = 155;
+const FUJI_HEIGHT = 132;
+
+function fujiCone(x: number, z: number): { add: number; mask: number } {
+  const dx = x - FUJI_CENTER_X;
+  const dz = z - FUJI_CENTER_Z;
+  const d = Math.sqrt(dx * dx + dz * dz);
+  const t = Math.max(0, 1 - d / FUJI_BASE_RADIUS); // 0 at base .. 1 at axis
+  if (t <= 0) return { add: 0, mask: 0 };
+  let profile = Math.pow(t, 1.55); // concave volcanic flank
+  if (t > 0.93) profile -= (t - 0.93) * 2.2; // crater dimple
+  return { add: profile * FUJI_HEIGHT, mask: t };
+}
+
+// Summit elevation, for placing the landmark beam.
+export function fujiSummitY(): number {
+  return height(FUJI_CENTER_X, FUJI_CENTER_Z);
+}
+
+// Multi-octave fractal terrain (rolling land, lakes, rivers, foothills) with the
+// Fuji cone layered on top. Low basins fall below WATER_LEVEL; the cone breaks
+// the treeline into rock and snow.
 export function height(x: number, z: number): number {
   // Broad continental shape (gentle hills and valleys).
   let h = 0;
@@ -46,20 +71,20 @@ export function height(x: number, z: number): number {
   }
   h /= norm; // -1..1
 
-  // Ridged octave for mountain spines.
+  // Ridged octave for foothill spines.
   const r = 1 - Math.abs(noiseRidge(x * 0.006, z * 0.006));
   const ridge = Math.pow(r, 3);
 
-  // Combine: base sets land/water, ridge lifts highlands.
-  let elevation = h * 22 + ridge * ridge * 48 * Math.max(0, h);
-
-  // Fine surface detail.
-  elevation += noiseDetail(x * 0.05, z * 0.05) * 1.4;
+  let base = h * 20 + ridge * ridge * 30 * Math.max(0, h);
 
   // Carve gentle basins a touch deeper so water reads as lakes, not puddles.
-  if (elevation < 2) elevation -= (2 - elevation) * 0.6;
+  if (base < 2) base -= (2 - base) * 0.6;
 
-  return elevation;
+  // Fuji cone, with surface noise damped toward the smooth snowfields up top.
+  const cone = fujiCone(x, z);
+  const detail = noiseDetail(x * 0.05, z * 0.05) * 1.4 * (1 - 0.75 * cone.mask);
+
+  return base + cone.add + detail;
 }
 
 // Approximate slope (0 flat .. ~1 steep) via finite differences.
@@ -104,4 +129,32 @@ export function hash2(ix: number, iz: number): number {
   let n = (ix * 374761393 + iz * 668265263 + WORLD_SEED * 982451653) | 0;
   n = (n ^ (n >>> 13)) * 1274126177;
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+
+// Spawn point — a gentle, dry, open spot biased to the NORTH so that looking
+// south frames Mount Fuji across the valley. Memoised and shared: the player
+// spawns here and the scatter carves a tree-free clearing around it (no more
+// spawning inside a trunk). Deterministic.
+export const SPAWN_CLEARING_RADIUS = 14;
+let _spawn: { x: number; z: number } | null = null;
+export function getSpawn(): { x: number; z: number } {
+  if (_spawn) return _spawn;
+  let best = { x: 0, z: 30 };
+  let bestScore = -Infinity;
+  for (let r = 12; r <= 110; r += 8) {
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 12) {
+      const x = Math.cos(a) * r;
+      const z = Math.sin(a) * r;
+      const y = height(x, z);
+      if (y < WATER_LEVEL + 2.5 || y > 16) continue; // dry, below treeline
+      // Flat ground, mild elevation, and a northward bias for the Fuji vista.
+      const score = -slope(x, z) * 6 - Math.abs(y - 6) * 0.2 + z * 0.03;
+      if (score > bestScore) {
+        bestScore = score;
+        best = { x, z };
+      }
+    }
+  }
+  _spawn = best;
+  return best;
 }
