@@ -27,17 +27,21 @@ func _ready() -> void:
 func _color_at(x: float, z: float, y: float) -> Color:
 	var s: float = _hf.slope(x, z)
 	var c: Color
-	if y < HeightField.WATER_LEVEL + 1.4:
+	# Thin gold shore right at the waterline; everything above is meadow → forest →
+	# rock → snow, so the low basin reads green rather than washed tan.
+	if y < HeightField.WATER_LEVEL + 0.7:
 		c = C_SHORE
-	elif y < 16.0:
-		c = C_GRASS_LOW.lerp(C_GRASS_HIGH, clampf((y - 1.4) / 18.0, 0.0, 1.0))
+	elif y < 3.0:
+		c = C_SHORE.lerp(C_GRASS_LOW, clampf((y - 0.7) / 2.3, 0.0, 1.0))
+	elif y < 18.0:
+		c = C_GRASS_LOW.lerp(C_GRASS_HIGH, clampf((y - 3.0) / 15.0, 0.0, 1.0))
 	elif y < 38.0:
-		c = C_GRASS_HIGH.lerp(C_ROCK, (y - 16.0) / 22.0)
+		c = C_GRASS_HIGH.lerp(C_ROCK, (y - 18.0) / 20.0)
 	elif y < 52.0:
 		c = C_ROCK.lerp(C_SNOW, (y - 38.0) / 14.0)
 	else:
 		c = C_SNOW
-	if s > 0.55 and y > HeightField.WATER_LEVEL + 1.4:
+	if s > 0.55 and y > HeightField.WATER_LEVEL + 0.7:
 		c = c.lerp(C_ROCK, minf(0.85, (s - 0.55) * 1.6))
 	return c
 

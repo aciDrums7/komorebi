@@ -12,6 +12,9 @@ func _ready() -> void:
 	var terrain: Node3D = preload("res://world/terrain.gd").new()
 	add_child(terrain)
 
+	var grass: Node3D = preload("res://world/grass.gd").new()
+	add_child(grass)
+
 	var player: Node3D = preload("res://player/player.gd").new()
 	add_child(player) # _ready places it at the spawn + makes its camera current
 	player.face_xz(HeightField.PEAK_X, HeightField.PEAK_Z)
