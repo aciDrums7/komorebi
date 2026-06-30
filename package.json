@@ -1,0 +1,21 @@
+{
+  "name": "komorebi",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Komorebi — a first-person contemplative exploration of an endless-feeling natural world.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "simplex-noise": "^4.0.3",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.169.0",
+    "typescript": "^5.6.3",
+    "vite": "^8.1.1"
+  }
+}
