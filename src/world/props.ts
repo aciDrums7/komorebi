@@ -1,6 +1,7 @@
 import { Group, Object3D, Box3, Vector3, PointLight, Mesh, MeshStandardMaterial, Texture } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { height, getSpawn } from './heightField';
+import type { PoiRegistry } from './pois';
 
 // GLB/glTF asset pipeline. This is the drop-in point for higher-fidelity assets
 // from any free AI tool (Meshy free tier, Luma Genie, self-hosted TRELLIS /
@@ -43,6 +44,7 @@ function place(parent: Group, model: Object3D, x: number, z: number, targetH: nu
 export async function loadProps(
   scene: import('three').Scene,
   envMap: Texture | null = null,
+  reg: PoiRegistry | null = null,
 ): Promise<void> {
   const group = new Group();
   const spawn = getSpawn();
@@ -69,9 +71,11 @@ export async function loadProps(
   ];
   for (const [x, z, r] of lanternSpots) {
     const { height: h } = place(group, lantern, x, z, 1.6, r);
+    const gy = height(x, z);
     const lamp = new PointLight(0xffb86b, 6, 16, 2);
-    lamp.position.set(x, height(x, z) + h * 0.7, z);
+    lamp.position.set(x, gy + h * 0.7, z);
     group.add(lamp);
+    reg?.add('Tōrō  灯籠', 'old brass lantern', new Vector3(x, gy + h * 0.5, z), 40);
   }
 
   scene.add(group);

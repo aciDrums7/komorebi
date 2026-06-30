@@ -10,6 +10,7 @@ import {
 } from 'three';
 import { height, FUJI_CENTER_X, FUJI_CENTER_Z, fujiSummitY } from './heightField';
 import { createPagoda } from './pagoda';
+import type { PoiRegistry } from './pois';
 
 // Landmarks — the discovery hook. A golden beam crowns Mount Fuji's summit
 // (visible from everywhere, the mountain you walk toward); a vermilion pagoda
@@ -25,10 +26,21 @@ interface Beam {
 export class Landmarks {
   readonly group = new Group();
   private beams: Beam[] = [];
+  // Named points of interest, surfaced by the look-at discovery system.
+  readonly pois: Array<{ name: string; sub: string; pos: Vector3; maxDist: number }> = [];
 
   constructor() {
     // Hero: Mount Fuji summit beam — tall and bright, the anchor of the world.
-    this.addBeam(FUJI_CENTER_X, fujiSummitY(), FUJI_CENTER_Z, 200, 0.3);
+    const summit = fujiSummitY();
+    this.addBeam(FUJI_CENTER_X, summit, FUJI_CENTER_Z, 200, 0.3);
+    // Aim the POI at the mountain's mid-body, not the very tip, so a glance at
+    // the slopes still names it.
+    this.pois.push({
+      name: 'Fuji-san  富士山',
+      sub: 'the sacred peak',
+      pos: new Vector3(FUJI_CENTER_X, summit * 0.4, FUJI_CENTER_Z),
+      maxDist: 700,
+    });
 
     // Vermilion pagoda framed in front of Fuji (slightly off the dead-centre
     // line so it doesn't fully occlude the peak), with its own softer beam.
@@ -36,13 +48,30 @@ export class Landmarks {
     const py = height(px, pz);
     this.group.add(createPagoda(px, py, pz, Math.PI));
     this.addBeam(px, py, pz, 110, 0.18);
+    this.pois.push({
+      name: 'Chūreitō  忠霊塔',
+      sub: 'five-story pagoda',
+      pos: new Vector3(px, py + 8, pz),
+      maxDist: 240,
+    });
 
     // Two torii at quieter spots on land.
     for (const [tx, tz] of [[-78, -18], [86, -64]] as const) {
       const ty = height(tx, tz);
       this.group.add(this.buildTorii(tx, ty, tz, height(tx + 1, tz)));
       this.addBeam(tx, ty, tz, 80, 0.14);
+      this.pois.push({
+        name: 'Torii  鳥居',
+        sub: 'the threshold',
+        pos: new Vector3(tx, ty + 4, tz),
+        maxDist: 140,
+      });
     }
+  }
+
+  // Hand the discovery system every named landmark.
+  registerPois(reg: PoiRegistry) {
+    for (const p of this.pois) reg.add(p.name, p.sub, p.pos, p.maxDist);
   }
 
   // Fuji summit — the grand vista the player is oriented toward at spawn.

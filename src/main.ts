@@ -10,6 +10,7 @@ import { Water } from './world/water';
 import { createScatter } from './world/scatter';
 import { Landmarks } from './world/landmarks';
 import { loadProps } from './world/props';
+import { PoiRegistry } from './world/pois';
 import { PlayerController } from './player/controller';
 
 const mount = document.getElementById('app')!;
@@ -31,14 +32,18 @@ scene.add(createScatter());
 const landmarks = new Landmarks();
 scene.add(landmarks.group);
 
+// Discovery: named points of interest, surfaced when the player looks at them.
+const pois = new PoiRegistry();
+landmarks.registerPois(pois);
+
 // Higher-fidelity GLB props (CC0 lanterns + photoscanned rocks). The HDRI envMap
 // is applied to the props only — they reflect realistically, the world keeps its
-// stylized palette.
+// stylized palette. Lanterns register themselves as POIs.
 loadEnvMap(renderer)
-  .then((envMap) => loadProps(scene, envMap))
+  .then((envMap) => loadProps(scene, envMap, pois))
   .catch((e) => {
     console.error('props/env load failed', e);
-    return loadProps(scene, null);
+    return loadProps(scene, null, pois);
   });
 
 // Player + presentation.
@@ -68,6 +73,8 @@ function frame() {
   player.update(dt);
   water.update(t);
   landmarks.update(player.position, t);
+  const poi = pois.focused(camera);
+  hud.setPoi(poi ? poi.name : null, poi ? poi.sub : '');
   composer.render(dt);
 }
 frame();

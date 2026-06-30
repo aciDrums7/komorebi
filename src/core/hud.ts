@@ -6,6 +6,10 @@ export class Hud {
   private root: HTMLDivElement;
   private prompt: HTMLDivElement;
   private hint: HTMLDivElement;
+  private label: HTMLDivElement;
+  private labelName: HTMLDivElement;
+  private labelSub: HTMLDivElement;
+  private currentPoi: string | null = null;
   private zen = false;
 
   constructor() {
@@ -54,7 +58,35 @@ export class Hud {
       textShadow: '0 1px 8px rgba(0,0,0,0.6)',
     } as CSSStyleDeclaration);
 
-    this.root.append(vignette, this.prompt, this.hint);
+    // Discovery label — appears when looking at a named point of interest.
+    this.label = document.createElement('div');
+    Object.assign(this.label.style, {
+      position: 'fixed',
+      top: '38%',
+      left: '50%',
+      transform: 'translate(-50%,-50%)',
+      textAlign: 'center',
+      opacity: '0',
+      transition: 'opacity 0.6s ease',
+      textShadow: '0 2px 16px rgba(0,0,0,0.6)',
+    } as CSSStyleDeclaration);
+    this.labelName = document.createElement('div');
+    Object.assign(this.labelName.style, {
+      fontSize: '26px',
+      fontWeight: '300',
+      letterSpacing: '0.08em',
+    } as CSSStyleDeclaration);
+    this.labelSub = document.createElement('div');
+    Object.assign(this.labelSub.style, {
+      fontSize: '13px',
+      marginTop: '6px',
+      opacity: '0.75',
+      letterSpacing: '0.18em',
+      textTransform: 'uppercase',
+    } as CSSStyleDeclaration);
+    this.label.append(this.labelName, this.labelSub);
+
+    this.root.append(vignette, this.prompt, this.hint, this.label);
     document.body.appendChild(this.root);
 
     window.addEventListener('keydown', (e) => {
@@ -66,6 +98,21 @@ export class Hud {
     this.prompt.style.opacity = '0';
     this.hint.style.opacity = '0.7';
     setTimeout(() => (this.hint.style.opacity = '0'), 6000);
+  }
+
+  // Show the name of the point of interest under the crosshair, or fade it out
+  // when looking at nothing notable. Only swaps text on change, so the fade isn't
+  // restarted every frame.
+  setPoi(name: string | null, sub = '') {
+    if (name === this.currentPoi) return;
+    this.currentPoi = name;
+    if (name) {
+      this.labelName.textContent = name;
+      this.labelSub.textContent = sub;
+      this.label.style.opacity = '1';
+    } else {
+      this.label.style.opacity = '0';
+    }
   }
 
   private toggleZen() {
