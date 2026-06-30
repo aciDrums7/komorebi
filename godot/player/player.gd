@@ -23,11 +23,26 @@ const MAX_COMBO := 8
 const MAX_HSPEED := 62.0
 const LOOK_SENS := 0.0022
 
+# Combat: a frontal "ki pulse" that dissipates spirits in a short cone.
+const MAX_HP := 100.0
+const KI_RANGE := 15.0
+const KI_COS := 0.78        # ~39° half-angle cone
+const KI_DMG := 55.0
+const KI_COOLDOWN := 0.45
+const HEAL_PER_SEC := 3.0   # slow regen when not being touched
+
+signal health_changed(hp: float, max_hp: float)
+signal died
+
 var yaw := 0.0
 var pitch := 0.0
 var hvel := Vector2.ZERO # (x, z) horizontal velocity
 var vel_y := 0.0
 var on_ground := false
+
+var hp := MAX_HP
+var _ki_cd := 0.0
+var _hurt_this_frame := false
 
 var _space_was := false
 var _jump_buffer := 0.0
@@ -39,6 +54,7 @@ var _camera: Camera3D
 
 
 func _ready() -> void:
+	add_to_group("player")
 	var spot: Vector2 = HeightField.get_spawn()
 	var gy: float = HeightField.height(spot.x, spot.y)
 	position = Vector3(spot.x, gy + EYE, spot.y)
@@ -50,6 +66,49 @@ func _ready() -> void:
 	_camera.make_current()
 
 	_apply_rig()
+	health_changed.emit(hp, MAX_HP)
+
+
+func take_damage(d: float) -> void:
+	if hp <= 0.0:
+		return
+	hp = maxf(0.0, hp - d)
+	_hurt_this_frame = true
+	health_changed.emit(hp, MAX_HP)
+	if hp <= 0.0:
+		died.emit()
+
+
+func _ki_pulse() -> void:
+	if _ki_cd > 0.0 or _camera == null:
+		return
+	_ki_cd = KI_COOLDOWN
+	var origin := _camera.global_position
+	var fwd := -_camera.global_transform.basis.z
+	Spirits.damage_in_cone(origin, fwd.normalized(), KI_RANGE, KI_COS, KI_DMG)
+	_spawn_ki_fx(origin, fwd.normalized())
+
+
+# Expanding translucent ring that fades — the visible ki burst.
+func _spawn_ki_fx(origin: Vector3, fwd: Vector3) -> void:
+	var fx := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.5
+	sm.height = 1.0
+	fx.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.albedo_color = Color(0.75, 0.9, 1.0, 0.6)
+	fx.material_override = mat
+	get_tree().current_scene.add_child(fx)
+	fx.global_position = origin + fwd * 1.5
+	var t := fx.create_tween()
+	t.set_parallel(true)
+	t.tween_property(fx, "scale", Vector3.ONE * 9.0, 0.3)
+	t.tween_property(mat, "albedo_color:a", 0.0, 0.3)
+	t.chain().tween_callback(fx.queue_free)
 
 
 # Face a world XZ point (used at spawn to look toward Monte Pelatos).
@@ -58,14 +117,26 @@ func face_xz(x: float, z: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		# First click grabs the mouse; once captured, left-click fires the ki pulse.
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		else:
+			_ki_pulse()
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		yaw -= event.relative.x * LOOK_SENS
 		pitch = clampf(pitch - event.relative.y * LOOK_SENS, -PI / 2.0 + 0.05, PI / 2.0 - 0.05)
 
 
 func _physics_process(delta: float) -> void:
+	# Combat cooldown + slow regen when not being touched this frame.
+	if _ki_cd > 0.0:
+		_ki_cd -= delta
+	if not _hurt_this_frame and hp > 0.0 and hp < MAX_HP:
+		hp = minf(MAX_HP, hp + HEAL_PER_SEC * delta)
+		health_changed.emit(hp, MAX_HP)
+	_hurt_this_frame = false
+
 	# Input direction in world space (yaw-relative).
 	var fwd_in := (1.0 if _key(KEY_W) else 0.0) - (1.0 if _key(KEY_S) else 0.0)
 	var strafe := (1.0 if _key(KEY_D) else 0.0) - (1.0 if _key(KEY_A) else 0.0)

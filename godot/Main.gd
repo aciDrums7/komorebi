@@ -25,6 +25,9 @@ func _ready() -> void:
 	var hud: CanvasLayer = preload("res://core/hud.gd").new()
 	add_child(hud)
 
+	var spirits: Node3D = preload("res://world/spirit_spawner.gd").new()
+	add_child(spirits)
+
 	var grass: Node3D = preload("res://world/grass.gd").new()
 	add_child(grass)
 

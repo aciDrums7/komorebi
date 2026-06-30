@@ -24,13 +24,23 @@ Migrated from the Three.js prototype (parent repo). Spec:
 - Fidelity: not constrained to low-poly. "Green Ash + fantasy-zen". (User.)
 - Name: "Monte Pelatos" (was fujizen). (User.)
 
-## Open questions (need user)
-- **Peaceful vs combat** — user left this undecided originally. Gates NPCs, quests,
-  enemy AI, player abilities. Must resolve before building game systems.
-- Core goal / win-state of the exploration loop.
+## Direction (decided 2026-06-30, user)
+- **Light combat.** Mostly peaceful; hostile spirits/creatures + a simple player
+  attack ("ki pulse"). Stakes without becoming an action game. Keep the zen tone.
+- **All three core loops:**
+  1. Discovery — find + name scattered POIs (torii, lanterns, pagoda, shrines), reach
+     the summit; track discovery %.
+  2. Traversal challenge — chained-jump momentum to reach hard places / collectibles.
+  3. NPC quests — NPCs give objectives (fetch/reach/restore/cleanse), WoW/D&D-lite.
 
-## Next (after the fork is decided)
-- Phase 4 systems: discovery progress, more landmarks/props (stone lanterns, pagoda),
-  player↔water interaction, save/checkpoint.
-- Phase 5 make-it-a-game: the chosen core loop.
-- Phase 6 release: desktop export presets, itch.io page, butler upload.
+## Build order (slices, each committed)
+1. Player health + "ki pulse" attack + crosshair.
+2. Spirit enemy: floating wisp, wanders, chases when near, damages on contact, dies to
+   ki (poof). Few individual nodes (AI, not MultiMesh).
+3. NPC + dialogue + a first quest; quest tracker in HUD.
+4. Discovery content: stone lanterns (tōrō), pagoda, shrines as POIs; discovery counter.
+5. Collectibles at hard-to-reach spots for the traversal loop.
+6. Save/checkpoint.
+7. Release: desktop export presets, itch.io page, butler upload.
+
+Logic (HP/damage/quest state/discovery) → headless tests. Visuals → screenshots.

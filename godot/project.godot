@@ -13,6 +13,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 
 HeightField="*res://world/height_field.gd"
 Pois="*res://world/pois.gd"
+Spirits="*res://world/spirits.gd"
 Audio="*res://core/audio.gd"
 
 [display]
