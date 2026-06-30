@@ -12,6 +12,9 @@ func _ready() -> void:
 	var terrain: Node3D = preload("res://world/terrain.gd").new()
 	add_child(terrain)
 
+	var water: Node3D = preload("res://world/water.gd").new()
+	add_child(water)
+
 	var grass: Node3D = preload("res://world/grass.gd").new()
 	add_child(grass)
 
@@ -63,6 +66,13 @@ func _build_environment() -> void:
 	env.sdfgi_use_occlusion = true
 	env.sdfgi_bounce_feedback = 0.6
 	env.sdfgi_energy = 1.0
+
+	# Screen-space reflections so the lake mirrors Monte Pelatos.
+	env.ssr_enabled = true
+	env.ssr_max_steps = 48
+	env.ssr_fade_in = 0.1
+	env.ssr_fade_out = 4.0
+	env.ssr_depth_tolerance = 0.3
 
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_white = 1.6
