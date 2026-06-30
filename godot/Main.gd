@@ -22,6 +22,9 @@ func _ready() -> void:
 	var landmarks: Node3D = preload("res://world/landmarks.gd").new()
 	add_child(landmarks)
 
+	var npc: Node3D = preload("res://world/npc.gd").new()
+	add_child(npc)
+
 	var hud: CanvasLayer = preload("res://core/hud.gd").new()
 	add_child(hud)
 

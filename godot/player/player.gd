@@ -30,6 +30,8 @@ const KI_COS := 0.78        # ~39° half-angle cone
 const KI_DMG := 55.0
 const KI_COOLDOWN := 0.45
 const HEAL_PER_SEC := 3.0   # slow regen when not being touched
+const INTERACT_RANGE := 5.0
+const INTERACT_COS := 0.9   # must look fairly straight at the NPC
 
 signal health_changed(hp: float, max_hp: float)
 signal died
@@ -45,6 +47,7 @@ var _ki_cd := 0.0
 var _hurt_this_frame := false
 
 var _space_was := false
+var _e_was := false
 var _jump_buffer := 0.0
 var _land_timer := 0.0
 var jump_combo := 0
@@ -137,6 +140,15 @@ func _physics_process(delta: float) -> void:
 		health_changed.emit(hp, MAX_HP)
 	_hurt_this_frame = false
 
+	# Interact (E): advance an open dialogue, else talk to the NPC in view.
+	var e := _key(KEY_E)
+	if e and not _e_was:
+		if Dialogue.open:
+			Dialogue.next()
+		else:
+			_try_interact()
+	_e_was = e
+
 	# Input direction in world space (yaw-relative).
 	var fwd_in := (1.0 if _key(KEY_W) else 0.0) - (1.0 if _key(KEY_S) else 0.0)
 	var strafe := (1.0 if _key(KEY_D) else 0.0) - (1.0 if _key(KEY_A) else 0.0)
@@ -205,6 +217,26 @@ func _physics_process(delta: float) -> void:
 		_jump_buffer = 0.0
 
 	_apply_rig()
+
+
+func _try_interact() -> void:
+	if _camera == null:
+		return
+	var origin := _camera.global_position
+	var fwd := (-_camera.global_transform.basis.z).normalized()
+	var best: Node = null
+	var best_dot := INTERACT_COS
+	for n in get_tree().get_nodes_in_group("npc"):
+		var to: Vector3 = (n as Node3D).global_position - origin
+		var dist := to.length()
+		if dist < 0.01 or dist > INTERACT_RANGE:
+			continue
+		var d := fwd.dot(to / dist)
+		if d > best_dot:
+			best_dot = d
+			best = n
+	if best and best.has_method("interact"):
+		best.interact()
 
 
 func _apply_rig() -> void:

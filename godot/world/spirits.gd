@@ -5,6 +5,7 @@ extends Node
 ## testable without a scene.
 
 signal count_changed(remaining: int)
+signal spirit_cleansed() # one spirit dissolved (death only)
 
 var _active: Array = []
 
@@ -14,8 +15,10 @@ func add(spirit: Node3D) -> void:
 	count_changed.emit(_active.size())
 
 
+# Called from a spirit's death. Fires `spirit_cleansed` so quests can score it.
 func remove(spirit: Node3D) -> void:
 	_active.erase(spirit)
+	spirit_cleansed.emit()
 	count_changed.emit(_active.size())
 
 

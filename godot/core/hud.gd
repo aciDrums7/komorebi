@@ -14,6 +14,10 @@ var _shown := ""
 var _crosshair: Panel
 var _hp_bar: ProgressBar
 var _spirits: Label
+var _quest: Label
+var _dialogue: PanelContainer
+var _dialogue_text: Label
+var _prompt: Label
 
 
 func _ready() -> void:
@@ -83,8 +87,58 @@ func _ready() -> void:
 	_spirits.add_theme_constant_override("outline_size", 5)
 	add_child(_spirits)
 
+	# Quest tracker, top-left.
+	_quest = Label.new()
+	_quest.offset_left = 28
+	_quest.offset_top = 24
+	_quest.add_theme_font_size_override("font_size", 20)
+	_quest.add_theme_color_override("font_color", Color(0.97, 0.93, 0.80))
+	_quest.add_theme_color_override("font_outline_color", Color(0.05, 0.07, 0.06, 0.9))
+	_quest.add_theme_constant_override("outline_size", 5)
+	add_child(_quest)
+
+	# "Press E" interaction prompt, just under the crosshair.
+	_prompt = Label.new()
+	_prompt.anchor_left = 0.0
+	_prompt.anchor_right = 1.0
+	_prompt.anchor_top = 0.56
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt.add_theme_font_size_override("font_size", 18)
+	_prompt.add_theme_color_override("font_color", Color(0.95, 0.92, 0.82))
+	_prompt.add_theme_color_override("font_outline_color", Color(0.05, 0.07, 0.06, 0.9))
+	_prompt.add_theme_constant_override("outline_size", 5)
+	_prompt.modulate.a = 0.0
+	add_child(_prompt)
+
+	# Dialogue panel, bottom-centre.
+	_dialogue = PanelContainer.new()
+	_dialogue.anchor_left = 0.12
+	_dialogue.anchor_right = 0.88
+	_dialogue.anchor_top = 0.78
+	_dialogue.anchor_bottom = 0.93
+	var ds := StyleBoxFlat.new()
+	ds.bg_color = Color(0.06, 0.07, 0.09, 0.82)
+	ds.set_content_margin_all(18)
+	ds.set_corner_radius_all(8)
+	_dialogue.add_theme_stylebox_override("panel", ds)
+	_dialogue.visible = false
+	_dialogue_text = Label.new()
+	_dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_dialogue_text.add_theme_font_size_override("font_size", 22)
+	_dialogue_text.add_theme_color_override("font_color", Color(0.95, 0.93, 0.86))
+	_dialogue.add_child(_dialogue_text)
+	add_child(_dialogue)
+
 	Spirits.count_changed.connect(_on_spirits)
 	_on_spirits(Spirits.remaining())
+
+	Quests.quest_added.connect(_refresh_quest)
+	Quests.quest_updated.connect(_refresh_quest)
+	Quests.quest_completed.connect(_refresh_quest)
+
+	Dialogue.opened.connect(_on_dialogue_open)
+	Dialogue.advanced.connect(_on_dialogue_line)
+	Dialogue.closed.connect(_on_dialogue_close)
 
 	# Bind to the player's health once it exists.
 	call_deferred("_bind_player")
@@ -105,6 +159,28 @@ func _on_spirits(remaining: int) -> void:
 	_spirits.text = "Spiriti  %d" % remaining if remaining > 0 else "Quiete"
 
 
+func _refresh_quest(_q: Dictionary = {}) -> void:
+	var q := Quests.tracked()
+	if q.is_empty():
+		# Show the most recent completed quest briefly, else nothing.
+		_quest.text = ""
+		return
+	_quest.text = "✦ %s\n   %s  (%d/%d)" % [q["title"], q["objective"], q["progress"], q["target"]]
+
+
+func _on_dialogue_open(speaker: String) -> void:
+	_dialogue.visible = true
+	_dialogue_text.text = "%s\n\n%s" % [speaker, Dialogue.current()]
+
+
+func _on_dialogue_line(line: String) -> void:
+	_dialogue_text.text = "%s\n\n%s" % [Dialogue.speaker(), line]
+
+
+func _on_dialogue_close() -> void:
+	_dialogue.visible = false
+
+
 func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	var name := Pois.focused(cam)
@@ -115,3 +191,23 @@ func _process(delta: float) -> void:
 	_label.modulate.a = move_toward(_label.modulate.a, target, FADE * delta)
 	if _label.modulate.a <= 0.001:
 		_shown = ""
+
+	# Interaction prompt when looking at a nearby NPC and not already talking.
+	var want_prompt := not Dialogue.open and _npc_in_view(cam)
+	_prompt.text = "[E]  Parla"
+	_prompt.modulate.a = move_toward(_prompt.modulate.a, 1.0 if want_prompt else 0.0, FADE * delta)
+
+
+func _npc_in_view(cam: Camera3D) -> bool:
+	if cam == null:
+		return false
+	var origin := cam.global_position
+	var fwd := (-cam.global_transform.basis.z).normalized()
+	for n in get_tree().get_nodes_in_group("npc"):
+		var to: Vector3 = (n as Node3D).global_position - origin
+		var dist := to.length()
+		if dist < 0.01 or dist > 5.0:
+			continue
+		if fwd.dot(to / dist) > 0.9:
+			return true
+	return false
