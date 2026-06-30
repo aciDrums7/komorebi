@@ -15,6 +15,9 @@ func _ready() -> void:
 	var water: Node3D = preload("res://world/water.gd").new()
 	add_child(water)
 
+	var trees: Node3D = preload("res://world/trees.gd").new()
+	add_child(trees)
+
 	var grass: Node3D = preload("res://world/grass.gd").new()
 	add_child(grass)
 
@@ -58,7 +61,7 @@ func _build_environment() -> void:
 	env.sky = sky
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.55
+	env.ambient_light_energy = 0.7
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 
 	# Global illumination: one real bounce of warm light into the shadows.
