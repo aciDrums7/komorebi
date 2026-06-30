@@ -9,7 +9,9 @@ export class Hud {
   private label: HTMLDivElement;
   private labelName: HTMLDivElement;
   private labelSub: HTMLDivElement;
+  private combo: HTMLDivElement;
   private currentPoi: string | null = null;
+  private currentCombo = 0;
   private zen = false;
 
   constructor() {
@@ -46,7 +48,8 @@ export class Hud {
     } as CSSStyleDeclaration);
 
     this.hint = document.createElement('div');
-    this.hint.textContent = 'WASD move · mouse look · shift run · space jump · Z zen';
+    this.hint.textContent =
+      'WASD move · mouse look · shift run · space jump (chain on landing!) · Z zen';
     Object.assign(this.hint.style, {
       position: 'fixed',
       bottom: '24px',
@@ -86,7 +89,23 @@ export class Hud {
     } as CSSStyleDeclaration);
     this.label.append(this.labelName, this.labelSub);
 
-    this.root.append(vignette, this.prompt, this.hint, this.label);
+    // Jump-chain combo readout — builds as you time landings.
+    this.combo = document.createElement('div');
+    Object.assign(this.combo.style, {
+      position: 'fixed',
+      bottom: '64px',
+      left: '50%',
+      transform: 'translateX(-50%)',
+      fontSize: '20px',
+      fontWeight: '400',
+      color: '#e9c46a',
+      opacity: '0',
+      transition: 'opacity 0.25s ease',
+      textShadow: '0 2px 12px rgba(0,0,0,0.6)',
+      letterSpacing: '0.1em',
+    } as CSSStyleDeclaration);
+
+    this.root.append(vignette, this.prompt, this.hint, this.label, this.combo);
     document.body.appendChild(this.root);
 
     window.addEventListener('keydown', (e) => {
@@ -112,6 +131,19 @@ export class Hud {
       this.label.style.opacity = '1';
     } else {
       this.label.style.opacity = '0';
+    }
+  }
+
+  // Jump-chain feedback: shows the combo multiplier while it's building.
+  setCombo(n: number) {
+    if (n === this.currentCombo) return;
+    this.currentCombo = n;
+    if (n >= 2) {
+      this.combo.textContent = `↑ ×${n}` + (n >= 5 ? '  slancio!' : '');
+      this.combo.style.opacity = '1';
+      this.combo.style.fontSize = `${18 + n * 2}px`;
+    } else {
+      this.combo.style.opacity = '0';
     }
   }
 

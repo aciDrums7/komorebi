@@ -36,7 +36,7 @@ export class Landmarks {
     // Aim the POI at the mountain's mid-body, not the very tip, so a glance at
     // the slopes still names it.
     this.pois.push({
-      name: 'Fuji-san  富士山',
+      name: 'Monte Pelatos',
       sub: 'the sacred peak',
       pos: new Vector3(FUJI_CENTER_X, summit * 0.4, FUJI_CENTER_Z),
       maxDist: 700,

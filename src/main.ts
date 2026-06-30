@@ -75,6 +75,7 @@ function frame() {
   landmarks.update(player.position, t);
   const poi = pois.focused(camera);
   hud.setPoi(poi ? poi.name : null, poi ? poi.sub : '');
+  hud.setCombo(player.combo);
   composer.render(dt);
 }
 frame();
