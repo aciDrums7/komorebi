@@ -8,11 +8,11 @@ const CHUNK := 64.0
 const SEG := 32
 const RADIUS := 3
 
-const C_SHORE := Color(0.847, 0.718, 0.467)
-const C_GRASS_LOW := Color(0.184, 0.561, 0.420)
-const C_GRASS_HIGH := Color(0.122, 0.420, 0.290)
-const C_ROCK := Color(0.416, 0.435, 0.388)
-const C_SNOW := Color(0.910, 0.937, 0.914)
+const C_SHORE := Color(0.78, 0.64, 0.36)
+const C_GRASS_LOW := Color(0.16, 0.52, 0.32)
+const C_GRASS_HIGH := Color(0.07, 0.34, 0.20)
+const C_ROCK := Color(0.34, 0.36, 0.31)
+const C_SNOW := Color(0.93, 0.95, 0.96)
 
 var _hf: Node
 

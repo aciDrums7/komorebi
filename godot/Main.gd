@@ -74,26 +74,30 @@ func _build_environment() -> void:
 	env.ssao_intensity = 1.6
 	env.ssil_enabled = true
 
-	# Atmosphere: thin depth fog + volumetric for raked god-rays through haze.
-	# Aerial-perspective tint so distant ridges read blue, not beige.
+	# Atmosphere: thin cool depth-haze that only bites on FAR ridges, so the
+	# near vista and Monte Pelatos stay crisp and saturated. Aerial perspective
+	# kept low — just enough to tint distant hills blue, never beige-out the scene.
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = Color(0.74, 0.80, 0.92)
+	env.fog_light_color = Color(0.70, 0.78, 0.92)
 	env.fog_light_energy = 1.0
-	env.fog_sun_scatter = 0.3
-	env.fog_density = 0.0012
-	env.fog_aerial_perspective = 0.85
+	env.fog_sun_scatter = 0.2
+	env.fog_density = 0.0
+	env.fog_aerial_perspective = 0.18
 	env.fog_sky_affect = 0.0
-	env.fog_depth_begin = 60.0
-	env.fog_depth_end = 1400.0
+	env.fog_depth_begin = 220.0
+	env.fog_depth_end = 1600.0
+	env.fog_depth_curve = 2.0
 
+	# Thin volumetric layer for raked god-rays only — low density so it reads as
+	# light shafts, not soup.
 	env.volumetric_fog_enabled = true
-	env.volumetric_fog_density = 0.012
-	env.volumetric_fog_albedo = Color(0.90, 0.88, 0.84)
+	env.volumetric_fog_density = 0.004
+	env.volumetric_fog_albedo = Color(0.92, 0.90, 0.86)
 	env.volumetric_fog_emission = Color(0.0, 0.0, 0.0)
-	env.volumetric_fog_gi_inject = 1.0
-	env.volumetric_fog_length = 512.0
-	env.volumetric_fog_ambient_inject = 0.4
+	env.volumetric_fog_gi_inject = 0.8
+	env.volumetric_fog_length = 256.0
+	env.volumetric_fog_ambient_inject = 0.2
 
 	we.environment = env
 	add_child(we)
