@@ -23,36 +23,78 @@ func _ready() -> void:
 
 
 func _build_environment() -> void:
-	# Low golden sun + shadows.
+	# Low golden sun: warm key light raking across the slopes for long shadows.
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-38.0, -125.0, 0.0)
-	sun.light_energy = 1.3
-	sun.light_color = Color(1.0, 0.9, 0.78)
+	sun.rotation_degrees = Vector3(-32.0, -125.0, 0.0)
+	sun.light_energy = 1.55
+	sun.light_color = Color(1.0, 0.88, 0.72)
+	sun.light_angular_distance = 1.2 # soft penumbra
 	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 400.0
+	sun.shadow_blur = 1.4
 	add_child(sun)
 
-	# Forward+ environment: warm procedural sky, ACES, glow, SSAO, soft warm fog.
+	# Forward+ environment: SDFGI bounce, volumetric aerial depth, ACES + post.
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
+
+	# Warm clear sky, a touch hazy at the horizon (not muddy).
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.55, 0.65, 0.78)
-	sky_mat.sky_horizon_color = Color(0.91, 0.84, 0.66)
-	sky_mat.ground_horizon_color = Color(0.85, 0.8, 0.64)
-	sky_mat.ground_bottom_color = Color(0.55, 0.55, 0.5)
+	sky_mat.sky_top_color = Color(0.38, 0.56, 0.80)
+	sky_mat.sky_horizon_color = Color(0.86, 0.82, 0.70)
+	sky_mat.ground_horizon_color = Color(0.74, 0.72, 0.62)
+	sky_mat.ground_bottom_color = Color(0.40, 0.42, 0.40)
+	sky_mat.sun_angle_max = 24.0
+	sky_mat.energy_multiplier = 1.15
 	sky.sky_material = sky_mat
 	env.sky = sky
+
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.9
+	env.ambient_light_energy = 0.55
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+
+	# Global illumination: one real bounce of warm light into the shadows.
+	env.sdfgi_enabled = true
+	env.sdfgi_use_occlusion = true
+	env.sdfgi_bounce_feedback = 0.6
+	env.sdfgi_energy = 1.0
+
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_white = 1.6
+	env.tonemap_exposure = 1.0
+
 	env.glow_enabled = true
-	env.glow_intensity = 0.5
+	env.glow_intensity = 0.35
+	env.glow_bloom = 0.12
+	env.glow_hdr_threshold = 1.1
+
 	env.ssao_enabled = true
+	env.ssao_intensity = 1.6
+	env.ssil_enabled = true
+
+	# Atmosphere: thin depth fog + volumetric for raked god-rays through haze.
+	# Aerial-perspective tint so distant ridges read blue, not beige.
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.91, 0.85, 0.7)
-	env.fog_density = 0.006
-	env.fog_sky_affect = 0.2
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_light_color = Color(0.74, 0.80, 0.92)
+	env.fog_light_energy = 1.0
+	env.fog_sun_scatter = 0.3
+	env.fog_density = 0.0012
+	env.fog_aerial_perspective = 0.85
+	env.fog_sky_affect = 0.0
+	env.fog_depth_begin = 60.0
+	env.fog_depth_end = 1400.0
+
+	env.volumetric_fog_enabled = true
+	env.volumetric_fog_density = 0.012
+	env.volumetric_fog_albedo = Color(0.90, 0.88, 0.84)
+	env.volumetric_fog_emission = Color(0.0, 0.0, 0.0)
+	env.volumetric_fog_gi_inject = 1.0
+	env.volumetric_fog_length = 512.0
+	env.volumetric_fog_ambient_inject = 0.4
+
 	we.environment = env
 	add_child(we)
 
