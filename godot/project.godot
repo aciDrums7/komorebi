@@ -12,6 +12,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 [autoload]
 
 HeightField="*res://world/height_field.gd"
+Pois="*res://world/pois.gd"
 
 [display]
 

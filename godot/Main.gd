@@ -18,6 +18,13 @@ func _ready() -> void:
 	var trees: Node3D = preload("res://world/trees.gd").new()
 	add_child(trees)
 
+	Pois.clear()
+	var landmarks: Node3D = preload("res://world/landmarks.gd").new()
+	add_child(landmarks)
+
+	var hud: CanvasLayer = preload("res://core/hud.gd").new()
+	add_child(hud)
+
 	var grass: Node3D = preload("res://world/grass.gd").new()
 	add_child(grass)
 
