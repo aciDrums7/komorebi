@@ -70,6 +70,17 @@ func slope(x: float, z: float) -> float:
 	return minf(1.0, sqrt(hx * hx + hz * hz) / (e * 2.0) * 0.5)
 
 
+# Analytic surface normal from the height gradient. Shared by terrain across chunk
+# boundaries, so adjacent chunks shade identically — no per-chunk normal seams.
+func normal_at(x: float, z: float) -> Vector3:
+	var e := 1.0
+	var hl := height(x - e, z)
+	var hr := height(x + e, z)
+	var hd := height(x, z - e)
+	var hu := height(x, z + e)
+	return Vector3(hl - hr, 2.0 * e, hd - hu).normalized()
+
+
 # Gentle, dry, open spot biased north so looking south frames Monte Pelatos.
 func get_spawn() -> Vector2:
 	if _spawn.x != INF:

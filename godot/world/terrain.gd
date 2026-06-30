@@ -59,6 +59,8 @@ func _build_chunk(cx: int, cz: int) -> MeshInstance3D:
 			var z := oz + j * step
 			var y: float = _hf.height(x, z)
 			st.set_color(_color_at(x, z, y))
+			# Analytic normal (not generate_normals) so chunk edges shade seamlessly.
+			st.set_normal(_hf.normal_at(x, z))
 			st.add_vertex(Vector3(x, y, z))
 
 	var row := SEG + 1
@@ -74,8 +76,6 @@ func _build_chunk(cx: int, cz: int) -> MeshInstance3D:
 			st.add_index(b)
 			st.add_index(c)
 			st.add_index(d)
-
-	st.generate_normals()
 
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
