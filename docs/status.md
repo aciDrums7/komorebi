@@ -34,10 +34,9 @@ Migrated from the Three.js prototype (parent repo). Spec:
   3. NPC quests — NPCs give objectives (fetch/reach/restore/cleanse), WoW/D&D-lite.
 
 ## Build order (slices, each committed)
-1. Player health + "ki pulse" attack + crosshair.
-2. Spirit enemy: floating wisp, wanders, chases when near, damages on contact, dies to
-   ki (poof). Few individual nodes (AI, not MultiMesh).
-3. NPC + dialogue + a first quest; quest tracker in HUD.
+1. ~~Player health + ki pulse + crosshair~~ DONE.
+2. ~~Spirit enemy (wander/chase/contact-damage/poof)~~ DONE.
+3. ~~NPC hermit + dialogue + first quest 'cleanse spirits' + quest tracker~~ DONE.
 4. Discovery content: stone lanterns (tōrō), pagoda, shrines as POIs; discovery counter.
 5. Collectibles at hard-to-reach spots for the traversal loop.
 6. Save/checkpoint.
