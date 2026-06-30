@@ -33,6 +33,25 @@ the parent repo. Full design: `../docs/superpowers/specs/2026-06-30-godot-migrat
 - Don't hand-edit `.godot/` (generated cache, git-ignored).
 - Don't target web features (this is Forward+ desktop; volumetrics/SDFGI/SSR are ON).
 
+## Modules (current)
+- `world/height_field.gd` (autoload `HeightField`) — terrain oracle.
+- `world/pois.gd` (autoload `Pois`) — look-at discovery registry.
+- `world/terrain.gd` — chunk-grid vertex-coloured mesh.
+- `world/water.gd` — reflective lake plane (SSR).
+- `world/grass.gd` — wind-swept GPU grass MultiMesh.
+- `world/trees.gd` — conifer forest MultiMesh.
+- `world/motes.gd` — drifting light-dust GPUParticles.
+- `world/landmarks.gd` — torii gate; registers POIs.
+- `core/hud.gd` — discovery label.
+- `player/player.gd` — FP chained-jump controller.
+- `Main.gd` — assembles environment (SDFGI + volumetric fog + SSR + ACES/glow/SSAO)
+  and the world.
+
 ## Status
-Phase 0 (setup + harness) done: Forward+ renders, screenshot + headless-test loops
-proven. Next: Phase 1 (height field + terrain + FP controller + chained jump).
+- Phase 0 (setup + harness): done.
+- Phase 1 (height field + terrain + FP chained-jump controller): done.
+- Phase 2 (Green-Ash fidelity spike: atmosphere, saturated terrain, wind grass,
+  reflective lake, conifer forest, fantasy-zen light-motes): done.
+- Phase 3 (world dressing) IN PROGRESS: floating torii + look-at POI HUD done.
+  Next: audio (ONE track at a time — hard requirement), more landmarks/props,
+  then make-it-a-game core loop.
