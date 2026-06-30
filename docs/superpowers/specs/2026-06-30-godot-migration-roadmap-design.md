@@ -12,8 +12,11 @@ using the **Forward+ renderer**, and build it into a finished free single-player
 atmospheric 3D exploration game. **Platform = desktop download** (Windows + macOS
 first, Linux for free), published free on **itch.io**. The look aspires to
 photoreal-naturalistic ("Green Ash"–level: dense wind-blown grass, LOD conifers,
-volumetric clouds, atmospheric haze, naturalistic grading). Work AI-first: Claude
-Code does most implementation autonomously.
+volumetric clouds, atmospheric haze, naturalistic grading) **with a touch of
+fantasy-zen magic** — the realism is the base, but lit with the quiet wonder of
+Komorebi: glowing landmarks/torii, drifting light motes, soft gold-hour bloom,
+subtle otherworldly calm. Naturalism grounded, magic as the seasoning. Work
+AI-first: Claude Code does most implementation autonomously.
 
 **Why Forward+ desktop, not web:** the Green Ash look needs Forward+ features
 (volumetric clouds & fog, real-time GI/SDFGI, SSAO/SSR, high-density grass, auto-

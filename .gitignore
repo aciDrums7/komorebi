@@ -3,6 +3,12 @@ dist
 .DS_Store
 *.log
 
+# Godot generated cache + builds
+godot/.godot/
+godot/exports/
+godot/android/
+*.import.log
+
 # Large source audio (WAV) and the generated web mp3s — kept out of the repo.
 /music
 public/audio/*.mp3
