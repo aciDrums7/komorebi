@@ -1,73 +1,63 @@
 extends Node3D
-## Phase 0 smoke scene: a Forward+ environment (procedural sky, sun, glow, SSAO)
-## lighting a green ground + a shadow-casting box. Proves the renderer + the
-## agent screenshot harness work end to end.
+## Phase 1: walkable procedural world — environment + chunk terrain + first-person
+## chained-jump controller, spawned facing Monte Pelatos.
 ##
-## Screenshot harness: run windowed with
+## Screenshot harness (visual verify; runs windowed, --headless has no rendering):
 ##   godot --path godot -- --screenshot /abs/out.png
-## and Main captures the rendered viewport to PNG, then quits. (`--headless`
-## disables rendering, so visual verification must run windowed.)
 
 func _ready() -> void:
-	_build_world()
+	_build_environment()
+
+	# preload (not class_name) so it works headless without the editor's class cache.
+	var terrain: Node3D = preload("res://world/terrain.gd").new()
+	add_child(terrain)
+
+	var player: Node3D = preload("res://player/player.gd").new()
+	add_child(player) # _ready places it at the spawn + makes its camera current
+	player.face_xz(HeightField.PEAK_X, HeightField.PEAK_Z)
+
 	var args := OS.get_cmdline_user_args()
 	var i := args.find("--screenshot")
 	if i != -1 and i + 1 < args.size():
 		_shoot(args[i + 1])
 
 
-func _build_world() -> void:
-	# Camera.
-	var cam := Camera3D.new()
-	cam.position = Vector3(0.0, 2.2, 7.0)
-	cam.rotation_degrees = Vector3(-12.0, 0.0, 0.0)
-	add_child(cam)
-	cam.make_current()
-
-	# Low golden sun.
+func _build_environment() -> void:
+	# Low golden sun + shadows.
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-42.0, -125.0, 0.0)
-	sun.light_energy = 1.25
-	sun.light_color = Color(1.0, 0.93, 0.82)
+	sun.rotation_degrees = Vector3(-38.0, -125.0, 0.0)
+	sun.light_energy = 1.3
+	sun.light_color = Color(1.0, 0.9, 0.78)
 	sun.shadow_enabled = true
 	add_child(sun)
 
-	# Forward+ environment: procedural sky, ACES, glow, SSAO, soft fog.
+	# Forward+ environment: warm procedural sky, ACES, glow, SSAO, soft warm fog.
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
-	sky.sky_material = ProceduralSkyMaterial.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.55, 0.65, 0.78)
+	sky_mat.sky_horizon_color = Color(0.91, 0.84, 0.66)
+	sky_mat.ground_horizon_color = Color(0.85, 0.8, 0.64)
+	sky_mat.ground_bottom_color = Color(0.55, 0.55, 0.5)
+	sky.sky_material = sky_mat
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.9
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.glow_enabled = true
+	env.glow_intensity = 0.5
 	env.ssao_enabled = true
 	env.fog_enabled = true
-	env.fog_density = 0.004
+	env.fog_light_color = Color(0.91, 0.85, 0.7)
+	env.fog_density = 0.006
+	env.fog_sky_affect = 0.2
 	we.environment = env
 	add_child(we)
 
-	# Green ground.
-	var ground := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(60.0, 60.0)
-	ground.mesh = plane
-	var gmat := StandardMaterial3D.new()
-	gmat.albedo_color = Color(0.26, 0.5, 0.28)
-	gmat.roughness = 1.0
-	ground.material_override = gmat
-	add_child(ground)
-
-	# A box to prove lighting + shadows.
-	var box := MeshInstance3D.new()
-	box.mesh = BoxMesh.new()
-	box.position = Vector3(0.0, 1.0, 0.0)
-	add_child(box)
-
 
 func _shoot(path: String) -> void:
-	# Let a couple of frames render, then capture the framebuffer.
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
