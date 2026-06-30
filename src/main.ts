@@ -1,6 +1,7 @@
 import { Clock } from 'three';
 import { createStage } from './core/scene';
 import { createSky, createSun } from './core/sky';
+import { loadEnvMap } from './core/env';
 import { createComposer } from './core/postprocess';
 import { Ambient } from './core/audio';
 import { Hud } from './core/hud';
@@ -8,12 +9,13 @@ import { ChunkManager } from './world/terrain';
 import { Water } from './world/water';
 import { createScatter } from './world/scatter';
 import { Landmarks } from './world/landmarks';
+import { loadProps } from './world/props';
 import { PlayerController } from './player/controller';
 
 const mount = document.getElementById('app')!;
 const { scene, camera, renderer } = createStage(mount);
 
-// Sky dome + bright sun disc (the sun glows once bloom catches it).
+// Stylized gradient sky dome + glowing sun disc (the background).
 scene.add(createSky());
 scene.add(createSun());
 
@@ -28,6 +30,16 @@ scene.add(createScatter());
 
 const landmarks = new Landmarks();
 scene.add(landmarks.group);
+
+// Higher-fidelity GLB props (CC0 lanterns + photoscanned rocks). The HDRI envMap
+// is applied to the props only — they reflect realistically, the world keeps its
+// stylized palette.
+loadEnvMap(renderer)
+  .then((envMap) => loadProps(scene, envMap))
+  .catch((e) => {
+    console.error('props/env load failed', e);
+    return loadProps(scene, null);
+  });
 
 // Player + presentation.
 const player = new PlayerController(scene, camera, renderer.domElement, chunks.halfExtent);

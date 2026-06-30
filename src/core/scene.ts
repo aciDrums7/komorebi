@@ -14,7 +14,7 @@ import {
 // as endless: terrain dissolves into haze before its edge is ever visible.
 export const SKY_COLOR = new Color('#e7d6a8'); // pale warm gold horizon
 export const FOG_NEAR = 40;
-export const FOG_FAR = 340;
+export const FOG_FAR = 360;
 
 export interface Stage {
   scene: Scene;

@@ -6,3 +6,7 @@ dist
 # Large source audio (WAV) and the generated web mp3s — kept out of the repo.
 /music
 public/audio/*.mp3
+
+# Downloaded CC0 assets (Poly Haven HDRI + glTF models) — refetch via scripts/fetch-assets.py
+public/hdri
+public/models
