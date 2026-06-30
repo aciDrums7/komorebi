@@ -24,6 +24,13 @@ func _initialize() -> void:
 	failures += _check("spawn above water", sy > hf.WATER_LEVEL + 2.0)
 	failures += _check("spawn below treeline", sy <= 16.0)
 
+	# Analytic normals: unit length, point generally upward, deterministic (so chunk
+	# edges shade identically — the seam fix).
+	var n: Vector3 = hf.normal_at(40.0, -20.0)
+	failures += _check("normal is unit length", absf(n.length() - 1.0) < 0.001)
+	failures += _check("normal points up", n.y > 0.0)
+	failures += _check("normal deterministic", hf.normal_at(40.0, -20.0).is_equal_approx(n))
+
 	print("TEST test_height_field: ", "PASS" if failures == 0 else "FAIL (%d)" % failures)
 	quit(failures)
 

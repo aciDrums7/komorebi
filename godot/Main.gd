@@ -6,6 +6,11 @@ extends Node3D
 ##   godot --path godot -- --screenshot /abs/out.png
 
 func _ready() -> void:
+	# In-engine test entry: boot autoloads, run e2e, skip the heavy world build.
+	if OS.get_cmdline_user_args().has("--test"):
+		add_child(preload("res://tests/e2e.gd").new())
+		return
+
 	_build_environment()
 
 	# preload (not class_name) so it works headless without the editor's class cache.
