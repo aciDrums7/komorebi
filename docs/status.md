@@ -5,25 +5,26 @@ free on itch.io. Look target: "Green Ash" naturalism + a touch of fantasy-zen ma
 Migrated from the Three.js prototype (parent repo). Spec:
 `docs/superpowers/specs/2026-06-30-godot-migration-roadmap-design.md`.
 
-## Current level, by dimension (updated 2026-07-01, post Phase 5a)
+## Current level, by dimension (updated 2026-07-01, post Phases 6/8/9)
 
-Pattern: strong engineering/testing scaffolding; art/asset pipeline now bootstrapped
-(triplanar PBR terrain, HDRI sky, depth water). Remaining gap: real foliage/prop models
-and content breadth.
+Pattern: strong engineering/testing scaffolding; art/asset pipeline bootstrapped
+(triplanar PBR terrain, HDRI sky, depth water); game now completable + shippable
+(win state, save, menus, settings, verified desktop builds). Remaining gap: real
+foliage/prop models, content breadth, SFX/ambience, and the itch.io store page.
 
 | Dimension | Level (0–10) | Reality |
 |---|---|---|
-| Engine / tooling | 7 | Godot 4 Forward+, screenshot + layered test loop |
-| Gameplay programming | 6 | FP controller, chained-jump, combat, quests, dialogue, water wade-block — decoupled, tested. No save yet |
+| Engine / tooling | 8 | Godot 4 Forward+, screenshot + layered test loop, headless export pipeline verified |
+| Gameplay programming | 7 | FP controller, chained-jump, combat, quests, dialogue, wade-block, save/load, win state — decoupled, tested |
 | Technical art / shaders | 7 | Triplanar PBR terrain, depth water (foam/refraction), HDRI IBL, SDFGI/vol-fog/SSR, wind grass |
-| QA / testing | 7 | Unit→e2e suite; wade-block + splat + AI + quest chain covered |
-| Audio | 3 | Music playlist. No SFX, ambience, spatial sound |
-| UI / UX | 3 | Functional HUD/dialogue, programmer-art |
+| QA / testing | 8 | Unit→e2e suite; wade-block + splat + AI + quest chain + save + win + settings covered |
+| Audio | 3 | Music playlist + volume settings. No SFX, ambience, spatial sound |
+| UI / UX | 5 | HUD/dialogue + title/pause/settings menus (volume, sensitivity, fullscreen). Still programmer-art |
 | **3D art / models** | 2 | Still primitives, but textured; CC0 stylized model packs pending (need manual download) |
-| World / level design | 3 | One biome + torii, now textured; koi ambient life. No biome variation yet |
+| World / level design | 3 | One biome + torii/pagoda/lantern POIs, now textured; koi ambient life. No biome variation yet |
 | Animation / rigging | 1 | Procedural koi/motes/wind; no rigged characters |
 | Narrative | 1 | One NPC, a few lines |
-| Build / release | 1 | No export presets, no itch page |
+| Build / release | 7 | Win/Mac/Linux export presets + build scripts; all three verified to produce binaries. Needs itch page + butler key (user) |
 | Marketing | 0 | None |
 
 ## Direction v2 (decided 2026-07-01, user) — supersedes "Green Ash"
@@ -54,6 +55,17 @@ and content breadth.
 - **Phase 5a** beauty vertical slice (the spawn cove): triplanar PBR terrain (Poly Haven
   CC0); depth water (foam/refraction) + shoreline wade-block (tested); CC0 dawn HDRI sky
   + dawn lighting grade; crossed-quad grass; koi ambient life. Rich-stylized dawn vista.
+- **Phase 6** core-loop closure: POI discovery registry (torii/pagoda/lantern + summit +
+  hermit); discovery quest "I Luoghi Sacri"; GameDirector win state (all places found +
+  all spirits gone → ending). Game is now completable. Unit + e2e covered.
+- **Phase 8** shell systems: save/load (player pose+hp, discovered POIs, quest journal);
+  title + pause menus; settings (master/music volume, look sensitivity, fullscreen,
+  persisted to user://settings.cfg). test_save + test_settings + e2e round-trips.
+- **Phase 9** release engineering: Win/Mac/Linux export presets; app icon (gold torii
+  SVG → .icns); `tools/export.sh` + `tools/install_templates.sh`; all three desktop
+  exports verified to produce valid binaries (ELF / universal .app / PE32+). `RELEASE.md`
+  documents templates → build → butler → itch.io. Blocked only on the user's itch page +
+  BUTLER_API_KEY.
 
 ## Decisions
 - Engine: Godot 4 Forward+ DESKTOP (web export can't do the volumetrics/SDFGI/SSR). Free/OSS.
@@ -80,11 +92,16 @@ KayKit stylized foliage in a later pass when the user can drop the packs in. Rec
 ## Remaining roadmap (per the rich-stylized spec)
 - **5b · Replicate + biomes** — apply the cove recipe island-wide; art-directed zones
   (bamboo grove, maple/momiji, alpine); LOD + perf pass.
-- **6 · Content** — lanterns/pagoda/shrines as POIs; discovery % tracker; 2–3 more
-  quests/NPCs; traversal collectibles; (stylized foliage packs if provided).
 - **7 · Feel + audio** — movement/camera tuning; SFX + footsteps + spatial ambience;
   combat feedback; music-scene integration.
-- **8 · Shell systems** — save/checkpoint; main menu; pause; settings.
-- **9 · Release** — Win/Mac/Linux export presets; itch.io page; trailer; butler upload.
+- **Content** — 2–3 more quests/NPCs; traversal collectibles; (stylized foliage packs
+  if provided).
+- **9 · Release finish (user-blocked)** — create the itch.io page, `butler push` each
+  channel with the user's BUTLER_API_KEY, trailer/screenshots. See `RELEASE.md`.
+
+### Done since the last roadmap pass
+- ~~6 · Content core loop~~ — POIs + discovery tracker + win state shipped (Phase 6).
+- ~~8 · Shell systems~~ — save + menus + settings shipped (Phase 8).
+- ~~9 · Export presets~~ — desktop build pipeline shipped + verified (Phase 9).
 
 Logic → headless/e2e tests. Visuals → screenshots. Every slice committed + suite green.
