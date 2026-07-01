@@ -16,6 +16,7 @@ boot_splash/show_image=false
 
 HeightField="*res://world/height_field.gd"
 Pois="*res://world/pois.gd"
+Wisps="*res://world/wisps.gd"
 Spirits="*res://world/spirits.gd"
 Quests="*res://core/quests.gd"
 Dialogue="*res://core/dialogue.gd"

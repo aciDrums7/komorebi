@@ -7,6 +7,7 @@ extends Node
 ## reference; the win check itself is a pure static so it's unit-testable.
 
 const DISCOVER_QUEST := "discover"
+const COLLECT_QUEST := "collect"
 
 var menus: Node = null
 var _won := false
@@ -18,10 +19,22 @@ func _ready() -> void:
 
 
 func _setup() -> void:
+	# Traversal loop: a side quest to gather the scattered wisps (does not gate the
+	# ending — some perch on high ledges only the chained jump reaches). Added BEFORE
+	# the discovery quest so the HUD tracker keeps the main quest primary (tracked() =
+	# most-recently-added incomplete), then falls to the wisps once discovery is done.
+	if Wisps.total() > 0:
+		Quests.add(COLLECT_QUEST, "Fuochi Fatui", "Raccogli i fuochi fatui", Wisps.total())
+		Wisps.collected.connect(_on_collected)
 	Quests.add(DISCOVER_QUEST, "I Luoghi Sacri", "Scopri i luoghi del lago", Pois.total())
 	Pois.discovered.connect(_on_discovered)
 	Spirits.count_changed.connect(_on_spirits)
 	_check_win()
+
+
+func _on_collected(id: String, _count: int, _total: int) -> void:
+	if id != "": # "" is a restore nudge
+		Quests.advance(COLLECT_QUEST)
 
 
 func _on_discovered(poi_name: String, _count: int, _total: int) -> void:

@@ -41,6 +41,7 @@ func save_game() -> void:
 	var p := _player()
 	var state := {
 		"discovered": Pois.discovered_list(),
+		"collected": Wisps.collected_list(),
 		"quests": Quests.snapshot(),
 	}
 	if p:
@@ -57,6 +58,8 @@ func load_into_game() -> void:
 		return
 	if state.has("discovered"):
 		Pois.restore_discovered(state["discovered"])
+	if state.has("collected"):
+		Wisps.restore_collected(state["collected"])
 	if state.has("quests"):
 		Quests.restore(state["quests"])
 	var p := _player()

@@ -45,6 +45,9 @@ func _ready() -> void:
 	var koi: Node3D = preload("res://world/koi.gd").new()
 	add_child(koi)
 
+	var wisps: Node3D = preload("res://world/wisps_spawner.gd").new()
+	add_child(wisps)
+
 	var player: Node3D = preload("res://player/player.gd").new()
 	add_child(player) # _ready places it at the spawn + makes its camera current
 	player.face_xz(HeightField.PEAK_X, HeightField.PEAK_Z)

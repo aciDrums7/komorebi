@@ -19,6 +19,7 @@ var _dialogue: PanelContainer
 var _dialogue_text: Label
 var _prompt: Label
 var _disc: Label
+var _fuochi: Label
 
 
 func _ready() -> void:
@@ -144,11 +145,28 @@ func _ready() -> void:
 	_disc.add_theme_constant_override("outline_size", 5)
 	add_child(_disc)
 
+	# Wisp counter, top-right under the discovery line.
+	_fuochi = Label.new()
+	_fuochi.anchor_left = 1.0
+	_fuochi.anchor_right = 1.0
+	_fuochi.offset_left = -240
+	_fuochi.offset_top = 74
+	_fuochi.offset_right = -28
+	_fuochi.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_fuochi.add_theme_font_size_override("font_size", 18)
+	_fuochi.add_theme_color_override("font_color", Color(0.66, 0.86, 1.0))
+	_fuochi.add_theme_color_override("font_outline_color", Color(0.05, 0.07, 0.08, 0.9))
+	_fuochi.add_theme_constant_override("outline_size", 5)
+	add_child(_fuochi)
+
 	Spirits.count_changed.connect(_on_spirits)
 	_on_spirits(Spirits.remaining())
 
 	Pois.discovered.connect(_on_discovered)
 	call_deferred("_refresh_disc")
+
+	Wisps.collected.connect(_on_collected)
+	call_deferred("_refresh_fuochi")
 
 	Quests.quest_added.connect(_refresh_quest)
 	Quests.quest_updated.connect(_refresh_quest)
@@ -187,6 +205,23 @@ func _on_discovered(poi_name: String, _count: int, _total: int) -> void:
 	# Toast the discovery through the focus label with a star.
 	_shown = poi_name
 	_label.text = "✦  %s" % poi_name
+	_label.modulate.a = 1.0
+
+
+func _refresh_fuochi() -> void:
+	if Wisps.total() == 0:
+		_fuochi.text = ""
+		return
+	_fuochi.text = "Fuochi  %d/%d" % [Wisps.collected_count(), Wisps.total()]
+
+
+func _on_collected(id: String, _count: int, _total: int) -> void:
+	_refresh_fuochi()
+	if id == "": # restore nudge, no toast
+		return
+	Sfx.play("chime", 1.25)
+	_shown = id
+	_label.text = "✦  Fuoco fatuo"
 	_label.modulate.a = 1.0
 
 

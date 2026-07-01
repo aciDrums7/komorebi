@@ -147,6 +147,29 @@ func _stage_systems() -> void:
 	_check("unknown clip is a safe no-op", true) # play() of a missing name must not crash
 	Sfx.play("does_not_exist")
 
+	# Wisp collectible loop: proximity collect + save round-trip.
+	Wisps.clear()
+	Wisps.register("w0", _player.global_position + Vector3(1.0, 0.0, 0.0))
+	Wisps.register("w1", _player.global_position + Vector3(500.0, 0.0, 0.0))
+	var advanced := [0]
+	Wisps.collected.connect(func(id: String, _c: int, _t: int): if id != "": advanced[0] += 1)
+	var near := Wisps.nearest_within(_player.global_position, 3.2)
+	_check("proximity finds the near wisp", near == "w0")
+	_check("far wisp not in range", Wisps.nearest_within(_player.global_position, 3.2) != "w1")
+	_check("collect succeeds", Wisps.collect(near))
+	_check("collected signal fired once", advanced[0] == 1)
+	_check("collected count is 1", Wisps.collected_count() == 1)
+	# Save round-trip carries the collected set.
+	Save.clear()
+	Save.save_game()
+	var wraw: Dictionary = Save.read()
+	_check("save carries collected w0", (wraw.get("collected", []) as Array).has("w0"))
+	Wisps.clear()
+	Wisps.register("w0", _player.global_position)
+	Save.load_into_game()
+	_check("collected restored from save", Wisps.is_collected("w0"))
+	Save.clear()
+
 
 func _deepest() -> Vector2:
 	var best := Vector2.ZERO
