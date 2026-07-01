@@ -55,6 +55,16 @@ func pause() -> void:
 	_panel.visible = true
 
 
+func show_ending(text: String) -> void:
+	state = State.MAIN
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_title.text = text
+	_title.add_theme_font_size_override("font_size", 40)
+	_render_buttons([["Continua a esplorare", start_game], ["Esci", _quit]])
+	_panel.visible = true
+
+
 func _continue() -> void:
 	start_game()
 	Save.load_into_game()

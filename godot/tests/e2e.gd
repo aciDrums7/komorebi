@@ -117,6 +117,13 @@ func _stage_systems() -> void:
 	_check("quest restored from save", Quests.active.has("save_q") and Quests.active["save_q"]["progress"] == 2)
 	Save.clear()
 
+	# Win rule (GameDirector.is_won): all places found AND all spirits gone.
+	var GD = preload("res://core/game_director.gd")
+	_check("not won mid-game", not GD.is_won(1, 5, 10))
+	_check("not won: places left", not GD.is_won(2, 5, 0))
+	_check("not won: spirits left", not GD.is_won(5, 5, 3))
+	_check("won when complete", GD.is_won(5, 5, 0))
+
 
 func _deepest() -> Vector2:
 	var best := Vector2.ZERO

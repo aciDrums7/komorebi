@@ -55,6 +55,11 @@ func _ready() -> void:
 	# running tests; keep the title up for a menu screenshot (--menu).
 	var menus: CanvasLayer = preload("res://core/menus.gd").new()
 	add_child(menus)
+
+	# Director ties the loops into a completable game (discovery quest + win state).
+	var director: Node = preload("res://core/game_director.gd").new()
+	director.menus = menus
+	add_child(director)
 	var i := args.find("--screenshot")
 	var shooting := i != -1 and i + 1 < args.size()
 	if (shooting and not args.has("--menu")) or args.has("--skip-menu"):
