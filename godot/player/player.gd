@@ -33,6 +33,7 @@ const HEAL_PER_SEC := 3.0   # slow regen when not being touched
 const INTERACT_RANGE := 5.0
 const INTERACT_COS := 0.9   # must look fairly straight at the NPC
 const WADE_DEPTH := 1.1     # can wade this deep; deeper water blocks on-foot movement
+const STEP_STRIDE := 2.4    # metres of ground travel between footstep sounds
 
 signal health_changed(hp: float, max_hp: float)
 signal died
@@ -52,6 +53,7 @@ var _e_was := false
 var _jump_buffer := 0.0
 var _land_timer := 0.0
 var jump_combo := 0
+var _step_dist := STEP_STRIDE
 
 var _head: Node3D
 var _camera: Camera3D
@@ -91,6 +93,7 @@ func _ki_pulse() -> void:
 	var fwd := -_camera.global_transform.basis.z
 	Spirits.damage_in_cone(origin, fwd.normalized(), KI_RANGE, KI_COS, KI_DMG)
 	_spawn_ki_fx(origin, fwd.normalized())
+	Sfx.play("ki")
 
 
 # Expanding translucent ring that fades — the visible ki burst.
@@ -229,6 +232,16 @@ func _physics_process(delta: float) -> void:
 		on_ground = false
 		_land_timer = 0.0
 		_jump_buffer = 0.0
+
+	# Footsteps: play every stride of ground travel; reset in air so the next stride
+	# after landing plays promptly.
+	if on_ground and hvel.length() > 1.5:
+		_step_dist += hvel.length() * delta
+		if _step_dist >= STEP_STRIDE:
+			_step_dist = 0.0
+			Sfx.play("step", randf_range(0.9, 1.12), -4.0)
+	elif not on_ground:
+		_step_dist = STEP_STRIDE
 
 	_apply_rig()
 

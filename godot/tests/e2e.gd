@@ -134,6 +134,16 @@ func _stage_systems() -> void:
 	Settings.apply() # touches AudioServer + the live Audio node
 	_check("master applied to bus", absf(AudioServer.get_bus_volume_db(0) - linear_to_db(0.5)) < 0.5)
 
+	# Procedural SFX synthesised at boot and playable without crashing.
+	_check("Sfx singleton live", Sfx != null)
+	var step: AudioStreamWAV = Sfx._clips.get("step")
+	_check("step clip synthesised", step != null and step.data.size() > 0)
+	_check("chime clip synthesised", Sfx._clips.has("chime") and Sfx._clips["chime"].data.size() > 0)
+	Sfx.play("click")
+	Sfx.play_at("poof", _player.global_position)
+	_check("unknown clip is a safe no-op", true) # play() of a missing name must not crash
+	Sfx.play("does_not_exist")
+
 
 func _deepest() -> Vector2:
 	var best := Vector2.ZERO

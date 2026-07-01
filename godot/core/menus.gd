@@ -187,5 +187,6 @@ func _render_buttons(items: Array) -> void:
 		b.text = item[0]
 		b.custom_minimum_size = Vector2(280, 46)
 		b.add_theme_font_size_override("font_size", 24)
+		b.pressed.connect(func() -> void: Sfx.play("click"))
 		b.pressed.connect(item[1])
 		_buttons.add_child(b)

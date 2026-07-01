@@ -183,6 +183,7 @@ func _refresh_disc() -> void:
 
 func _on_discovered(poi_name: String, _count: int, _total: int) -> void:
 	_refresh_disc()
+	Sfx.play("chime")
 	# Toast the discovery through the focus label with a star.
 	_shown = poi_name
 	_label.text = "✦  %s" % poi_name

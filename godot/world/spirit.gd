@@ -115,6 +115,7 @@ func _die() -> void:
 
 
 func _poof() -> void:
+	Sfx.play_at("poof", global_position, randf_range(0.9, 1.15))
 	# Brief burst of fading motes where the spirit dissipated.
 	var p := GPUParticles3D.new()
 	p.amount = 24
