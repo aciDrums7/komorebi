@@ -1,22 +1,40 @@
 {
+    // Komorebi zen theme — deep pine + warm gold (the game's emerald + gold palette).
+    // Low-contrast, "less is more". Syntax colours stay from your base theme; this only
+    // recolours the chrome + a few editor surfaces.
     "workbench.colorCustomizations": {
-        "activityBar.activeBackground": "#9ea7d9",
-        "activityBar.background": "#9ea7d9",
-        "activityBar.foreground": "#15202b",
-        "activityBar.inactiveForeground": "#15202b99",
-        "activityBarBadge.background": "#b74859",
+        "activityBar.background": "#435749",
+        "activityBar.foreground": "#e7e7e7",
+        "activityBar.inactiveForeground": "#e7e7e799",
+        "activityBar.activeBackground": "#435749",
+        "activityBar.activeBorder": "#c9a24b",
+        "activityBarBadge.background": "#261848",
         "activityBarBadge.foreground": "#e7e7e7",
-        "commandCenter.border": "#15202b99",
-        "sash.hoverBorder": "#9ea7d9",
-        "statusBar.background": "#7986cb",
-        "statusBar.foreground": "#15202b",
-        "statusBarItem.hoverBackground": "#5465bd",
-        "statusBarItem.remoteBackground": "#7986cb",
-        "statusBarItem.remoteForeground": "#15202b",
-        "titleBar.activeBackground": "#7986cb",
-        "titleBar.activeForeground": "#15202b",
-        "titleBar.inactiveBackground": "#7986cb99",
-        "titleBar.inactiveForeground": "#15202b99"
+        "titleBar.activeBackground": "#2d3a31",
+        "titleBar.activeForeground": "#e7e7e7",
+        "titleBar.inactiveBackground": "#2d3a3199",
+        "titleBar.inactiveForeground": "#e7e7e799",
+        "statusBar.background": "#2d3a31",
+        "statusBar.foreground": "#e7e7e7",
+        "statusBar.noFolderBackground": "#2d3a31",
+        "statusBarItem.hoverBackground": "#435749",
+        "statusBarItem.remoteBackground": "#2d3a31",
+        "statusBarItem.remoteForeground": "#e7e7e7",
+        "sideBar.background": "#1c241f",
+        "sideBarSectionHeader.background": "#222b25",
+        "sideBarTitle.foreground": "#b9c4ab",
+        "panel.background": "#1c241f",
+        "terminal.background": "#1a211c",
+        "editorGroupHeader.tabsBackground": "#1c241f",
+        "tab.activeBackground": "#222b25",
+        "tab.activeBorderTop": "#c9a24b",
+        "focusBorder": "#7aa888",
+        "sash.hoverBorder": "#435749",
+        "commandCenter.border": "#e7e7e799",
+        "editor.selectionBackground": "#3f6b5240",
+        "editor.lineHighlightBackground": "#ffffff08",
+        "editorLineNumber.activeForeground": "#c9a24b",
+        "editorCursor.foreground": "#c9a24b"
     },
-    "peacock.color": "#7986CB"
+    "peacock.color": "#2d3a31"
 }
