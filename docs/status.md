@@ -15,13 +15,13 @@ foliage/prop models, content breadth, SFX/ambience, and the itch.io store page.
 | Dimension | Level (0–10) | Reality |
 |---|---|---|
 | Engine / tooling | 8 | Godot 4 Forward+, screenshot + layered test loop, headless export pipeline verified |
-| Gameplay programming | 7 | FP controller, chained-jump, combat, quests, dialogue, wade-block, save/load, win state — decoupled, tested |
+| Gameplay programming | 7 | FP controller, chained-jump, combat, quests, dialogue, wade-block, save/load, win state, all 3 core loops (discovery/traversal-collectibles/NPC) — decoupled, tested |
 | Technical art / shaders | 7 | Triplanar PBR terrain, depth water (foam/refraction), HDRI IBL, SDFGI/vol-fog/SSR, wind grass |
 | QA / testing | 8 | Unit→e2e suite; wade-block + splat + AI + quest chain + save + win + settings covered |
 | Audio | 5 | Music playlist + volume settings; procedural SFX (footstep/ki/poof/chime/click) + looping wind ambience. No footstep-surface variation or spatial water yet |
 | UI / UX | 5 | HUD/dialogue + title/pause/settings menus (volume, sensitivity, fullscreen). Still programmer-art |
 | **3D art / models** | 2 | Still primitives, but textured; CC0 stylized model packs pending (need manual download) |
-| World / level design | 3 | One biome + torii/pagoda/lantern POIs, now textured; koi ambient life. No biome variation yet |
+| World / level design | 4 | One biome + torii/pagoda/lantern POIs, textured; koi ambient life; 14 collectible wisps scattered island-wide (some on high ground). No biome variation yet |
 | Animation / rigging | 1 | Procedural koi/motes/wind; no rigged characters |
 | Narrative | 1 | One NPC, a few lines |
 | Build / release | 7 | Win/Mac/Linux export presets + build scripts; all three verified to produce binaries. Needs itch page + butler key (user) |
