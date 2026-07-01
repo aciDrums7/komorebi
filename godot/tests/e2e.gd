@@ -139,6 +139,9 @@ func _stage_systems() -> void:
 	var step: AudioStreamWAV = Sfx._clips.get("step")
 	_check("step clip synthesised", step != null and step.data.size() > 0)
 	_check("chime clip synthesised", Sfx._clips.has("chime") and Sfx._clips["chime"].data.size() > 0)
+	var wind: AudioStreamWAV = Sfx._clips.get("wind")
+	_check("wind bed loops", wind != null and wind.loop_mode == AudioStreamWAV.LOOP_PINGPONG)
+	_check("wind bed is playing", Sfx._wind_player != null and Sfx._wind_player.playing)
 	Sfx.play("click")
 	Sfx.play_at("poof", _player.global_position)
 	_check("unknown clip is a safe no-op", true) # play() of a missing name must not crash

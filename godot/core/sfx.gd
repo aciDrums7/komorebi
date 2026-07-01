@@ -10,6 +10,7 @@ const POOL := 6
 
 var _clips: Dictionary = {}   # name -> AudioStreamWAV
 var _players: Array[AudioStreamPlayer] = []
+var _wind_player: AudioStreamPlayer
 var _next := 0
 
 
@@ -19,10 +20,18 @@ func _ready() -> void:
 	_clips["poof"] = _noise(0.45, 30.0, 400.0, -8.0)      # airy dissipation
 	_clips["chime"] = _chime([0.0, 3.0, 7.0, 10.0], 1.1)  # pentatonic bell
 	_clips["click"] = _sweep(880.0, 1320.0, 0.05, -14.0)  # short UI tick
+	_clips["wind"] = _wind(2.0)                            # seamless ambient bed
 	for i in POOL:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_players.append(p)
+	# Continuous low wind bed. This is environmental texture, NOT a music track — the
+	# "one track at a time" rule governs the Audio music playlist, not ambience.
+	_wind_player = AudioStreamPlayer.new()
+	_wind_player.stream = _clips["wind"]
+	_wind_player.volume_db = -22.0
+	add_child(_wind_player)
+	_wind_player.play()
 
 
 func play(name: String, pitch := 1.0, vol_db := 0.0) -> void:
@@ -102,6 +111,30 @@ func _chime(semis: Array, dur: float) -> AudioStreamWAV:
 			var env := exp(-t * 3.0)
 			buf[i] += sin(TAU * f * float(i) / RATE) * env * 0.18
 	return _make_wav(buf)
+
+
+# A soft wind bed: two-pole low-passed noise with slow gusting, looped ping-pong so
+# the seam never clicks. Used as a continuous ambience layer.
+func _wind(dur: float) -> AudioStreamWAV:
+	var n := int(dur * RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var lp1 := 0.0
+	var lp2 := 0.0
+	var a := 0.02
+	var seed := 987654321
+	for i in n:
+		seed = (seed * 1103515245 + 12345) & 0x7fffffff
+		var white := float(seed) / 1073741823.0 - 1.0
+		lp1 += a * (white - lp1)
+		lp2 += a * (lp1 - lp2)
+		var gust := 0.6 + 0.4 * sin(TAU * 0.15 * float(i) / RATE)
+		buf[i] = clampf(lp2 * 3.0 * gust, -1.0, 1.0)
+	var w := _make_wav(buf)
+	w.loop_mode = AudioStreamWAV.LOOP_PINGPONG
+	w.loop_begin = 0
+	w.loop_end = n - 1
+	return w
 
 
 # Pack float samples (-1..1) into a 16-bit mono AudioStreamWAV.
