@@ -90,19 +90,34 @@ func _ready() -> void:
 	print("grass: placed ", placed, "/", COUNT)
 
 
-# Tapered upright blade: wide root, pinched tip. UV.y = 0 root .. 1 tip drives wind + colour.
+# A tuft: two tapered blades crossed at 90° so grass reads full from every angle (not a
+# flat spike). UV.y = 0 root .. 1 tip drives wind + colour.
 func _blade_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_append_blade(st, false) # blade in the XY plane
+	_append_blade(st, true)  # blade in the ZY plane (crossed)
+	st.generate_normals()
+	return st.commit()
+
+
+func _append_blade(st: SurfaceTool, crossed: bool) -> void:
 	var tip := BLADE_W * 0.25
-	var pts := [
-		[Vector3(-BLADE_W, 0.0, 0.0), Vector2(0.0, 0.0)],
-		[Vector3(BLADE_W, 0.0, 0.0), Vector2(1.0, 0.0)],
-		[Vector3(tip, BLADE_H, 0.0), Vector2(1.0, 1.0)],
-		[Vector3(-tip, BLADE_H, 0.0), Vector2(0.0, 1.0)],
-	]
+	var pts := []
+	if not crossed:
+		pts = [
+			[Vector3(-BLADE_W, 0.0, 0.0), Vector2(0.0, 0.0)],
+			[Vector3(BLADE_W, 0.0, 0.0), Vector2(1.0, 0.0)],
+			[Vector3(tip, BLADE_H, 0.0), Vector2(1.0, 1.0)],
+			[Vector3(-tip, BLADE_H, 0.0), Vector2(0.0, 1.0)],
+		]
+	else:
+		pts = [
+			[Vector3(0.0, 0.0, -BLADE_W), Vector2(0.0, 0.0)],
+			[Vector3(0.0, 0.0, BLADE_W), Vector2(1.0, 0.0)],
+			[Vector3(0.0, BLADE_H, tip), Vector2(1.0, 1.0)],
+			[Vector3(0.0, BLADE_H, -tip), Vector2(0.0, 1.0)],
+		]
 	for idx in [0, 1, 2, 0, 2, 3]:
 		st.set_uv(pts[idx][1])
 		st.add_vertex(pts[idx][0])
-	st.generate_normals()
-	return st.commit()
