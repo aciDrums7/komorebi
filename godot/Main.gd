@@ -50,8 +50,17 @@ func _ready() -> void:
 	player.face_xz(HeightField.PEAK_X, HeightField.PEAK_Z)
 
 	var args := OS.get_cmdline_user_args()
+
+	# Game shell (title + pause). Auto-start when capturing a gameplay screenshot or
+	# running tests; keep the title up for a menu screenshot (--menu).
+	var menus: CanvasLayer = preload("res://core/menus.gd").new()
+	add_child(menus)
 	var i := args.find("--screenshot")
-	if i != -1 and i + 1 < args.size():
+	var shooting := i != -1 and i + 1 < args.size()
+	if (shooting and not args.has("--menu")) or args.has("--skip-menu"):
+		menus.begin_immediately()
+
+	if shooting:
 		_shoot(args[i + 1])
 
 
