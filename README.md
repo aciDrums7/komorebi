@@ -1,54 +1,61 @@
 # Komorebi 木漏れ日
 
-A first-person, contemplative exploration of an endless-feeling natural world.
-Soft, zen, Japanese-inflected — gold and emerald, warm golden-hour light, fog
-horizons. Walk, discover, breathe. *Less is more.*
+> *komorebi — la luce fra gli alberi* (sunlight filtering through the trees)
 
-> 木漏れ日 (komorebi): sunlight filtering through leaves.
+An atmospheric first-person 3D exploration game — a zen walk around Monte Pelatos:
+a dawn lake, a floating torii, drifting spirits to calm, wisps to gather, and a
+summit to climb. Built in **Godot 4.7** (Forward+), desktop (macOS / Windows / Linux).
+Work in progress — not yet released. *Less is more.*
 
-## Run
+> Migrated from an earlier Three.js/TypeScript prototype (kept in git history).
+
+## Run it (macOS / Linux / Windows)
+
+You need **Godot 4.7** (stable). On macOS: `brew install godot` or grab it from
+<https://godotengine.org/download>.
+
+**From source (easiest — no build step):**
 
 ```bash
-npm install
-npm run dev      # opens a walkable world at the printed localhost URL
-npm run build    # type-check + production build to dist/
+godot --path godot          # launches the game from the project folder
 ```
 
-Optional: drop an ambient loop at `public/audio/ost.mp3` (see that folder's
-README). It starts on the first click.
+Or open `godot/project.godot` in the Godot editor and press ▶ (top-right).
 
-## Controls
+**Controls:** `WASD` move · mouse look (click to capture) · `Space` jump — time your
+landings to chain higher jumps · `Shift` sprint · left-click ki-pulse (calm spirits) ·
+`E` talk to NPCs · `Esc` pause / settings.
 
-- **Mouse** — look (click to capture the pointer)
-- **WASD** — move · **Shift** — run · **Space** — jump
-- **Z** — zen mode (hide all UI)
+## Develop
 
-## What this is (v1 vertical slice)
+```bash
+godot/tools/test.sh          # test suite (unit + in-engine e2e). Must print ALL TESTS PASS
+godot/tools/shoot.sh out.png # render one frame to a PNG (visual check)
+```
 
-The pillar is *exploration + sense of space*. A large procedural world (seeded
-multi-octave noise: lakes, rivers, emerald forest, slate peaks, snow) rendered
-as a fog-hidden finite grid that reads as endless. Golden light beams on distant
-peaks — each marked by a vermilion torii — pull you forward. No combat, quests,
-or NPCs yet; those are the roadmap.
+Build desktop binaries + publish: see [`docs/RELEASE.md`](docs/RELEASE.md).
+Status, roadmap, and design specs live in [`docs/`](docs/).
 
-## Architecture
+## Layout
 
-One shared oracle, units that each do one thing:
+```
+godot/
+  world/    terrain, water, grass, trees, spirits, wisps, landmarks, NPCs (+ autoloads)
+  player/   first-person chained-jump controller
+  core/     autoloads: Audio, Sfx, Settings, Save, Quests, Dialogue + HUD, menus, director
+  tests/    test_*.gd (unit) + e2e.gd (in-engine integration)
+  tools/    test.sh, shoot.sh, export.sh, install_templates.sh
+docs/       status, release guide, design specs
+```
 
-- `world/heightField.ts` — the single source of terrain truth: pure seeded
-  `height(x,z)`, slope, palette, hashes. Everything else samples it.
-- `world/terrain.ts` — flat-shaded chunk grid (seam ready for streaming).
-- `world/water.ts` — translucent rippling sea plane at water level.
-- `world/scatter.ts` — instanced low-poly trees & rocks, deterministically placed.
-- `world/landmarks.ts` — golden beams + torii; intensify near the player.
-- `player/controller.ts` — pointer-lock FP walker on a camera rig (boom = 0 now;
-  raise it later for BG3-style third-person zoom).
-- `core/scene.ts` · `core/audio.ts` · `core/hud.ts` — atmosphere, OST, overlay.
-- `main.ts` — wiring + render loop.
+## Audio (for collaborators)
 
-## Roadmap
+Music is a single-track-at-a-time playlist — `godot/core/audio.gd`, tracks under
+`godot/audio/music/*.ogg`. Sound effects are synthesised in code (`godot/core/sfx.gd`),
+so no SFX files are needed. To add or swap music, drop `.ogg` files in
+`godot/audio/music/` and list them in `core/audio.gd` (`TRACKS`).
 
-True infinite chunk streaming · third-person zoom · collectibles & light RPG /
-quests · NPCs (friendly / hostile) · biomes, weather, day-night · Tauri build for
-Steam. Foundations for all of these are already in place; see
-`docs/superpowers/specs/2026-06-30-komorebi-design.md`.
+## Credits
+
+Terrain textures + dawn sky HDRI: [Poly Haven](https://polyhaven.com) (CC0).
+Everything else procedural. Engine: [Godot](https://godotengine.org) (MIT).
