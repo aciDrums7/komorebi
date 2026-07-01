@@ -69,20 +69,18 @@ func _build_environment() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 
-	# Warm clear sky, a touch hazy at the horizon (not muddy).
+	# Painterly CC0 dawn HDRI panorama (Poly Haven kiara_1_dawn) — real sky + soft
+	# clouds, and it drives ambient + reflections. The sun below still casts shadows.
 	var sky := Sky.new()
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.38, 0.56, 0.80)
-	sky_mat.sky_horizon_color = Color(0.86, 0.82, 0.70)
-	sky_mat.ground_horizon_color = Color(0.74, 0.72, 0.62)
-	sky_mat.ground_bottom_color = Color(0.40, 0.42, 0.40)
-	sky_mat.sun_angle_max = 24.0
-	sky_mat.energy_multiplier = 1.15
+	var sky_mat := PanoramaSkyMaterial.new()
+	sky_mat.panorama = load("res://assets/sky/dawn.hdr")
+	sky_mat.energy_multiplier = 1.9 # lift the soft dawn to a luminous morning mist
 	sky.sky_material = sky_mat
 	env.sky = sky
+	env.sky_custom_fov = 0.0
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.7
+	env.ambient_light_energy = 1.0
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 
 	# Global illumination: one real bounce of warm light into the shadows.
@@ -100,7 +98,7 @@ func _build_environment() -> void:
 
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_white = 1.6
-	env.tonemap_exposure = 1.0
+	env.tonemap_exposure = 1.15
 
 	env.glow_enabled = true
 	env.glow_intensity = 0.35

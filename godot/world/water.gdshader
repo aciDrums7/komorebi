@@ -9,10 +9,10 @@ render_mode cull_back;
 uniform sampler2D depth_tex : hint_depth_texture, filter_linear;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
 
-uniform vec3 shallow_color : source_color = vec3(0.24, 0.55, 0.55);
-uniform vec3 deep_color : source_color = vec3(0.03, 0.15, 0.22);
-uniform vec3 foam_color : source_color = vec3(0.90, 0.95, 0.96);
-uniform vec3 sky_tint : source_color = vec3(0.62, 0.74, 0.86);
+uniform vec3 shallow_color : source_color = vec3(0.40, 0.63, 0.64);
+uniform vec3 deep_color : source_color = vec3(0.10, 0.28, 0.36);
+uniform vec3 foam_color : source_color = vec3(0.92, 0.96, 0.97);
+uniform vec3 sky_tint : source_color = vec3(0.82, 0.80, 0.88);
 uniform float depth_fade = 4.5;   // metres of water to reach full deep colour
 uniform float foam_width = 1.4;   // metres of shallow water that shows foam
 uniform float swell_speed = 0.5;
@@ -57,6 +57,6 @@ void fragment() {
 	ROUGHNESS = 0.04;
 	METALLIC = 0.1;
 	SPECULAR = 0.8;
-	EMISSION = sky_tint * fres * 0.12;
-	ALPHA = clamp(0.55 + t * 0.4 + foam, 0.0, 1.0); // shallows clearer, deeps opaque
+	EMISSION = sky_tint * fres * 0.28; // catch the bright dawn at grazing angles
+	ALPHA = clamp(0.6 + t * 0.35 + foam, 0.0, 1.0); // shallows clearer, deeps opaque
 }
