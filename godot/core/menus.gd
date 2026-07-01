@@ -33,6 +33,7 @@ func show_main() -> void:
 	if Save.has_save():
 		items.append(["Continua", _continue])
 	items.append(["Esplora", start_game])
+	items.append(["Impostazioni", _show_settings.bind(show_main)])
 	items.append(["Esci", _quit])
 	_render_buttons(items)
 	_panel.visible = true
@@ -51,7 +52,8 @@ func pause() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_title.text = "Pausa"
 	_render_buttons([["Riprendi", start_game], ["Salva", _save],
-		["Menu principale", show_main], ["Esci", _quit]])
+		["Impostazioni", _show_settings.bind(pause)], ["Menu principale", show_main],
+		["Esci", _quit]])
 	_panel.visible = true
 
 
@@ -74,6 +76,52 @@ func _save() -> void:
 	Save.save_game()
 	# Brief confirmation on the title line.
 	_title.text = "Salvato ✓"
+
+
+# Settings sub-screen. `back` is the menu builder to return to (main or pause).
+func _show_settings(back: Callable) -> void:
+	_title.text = "Impostazioni"
+	for c in _buttons.get_children():
+		c.queue_free()
+	_add_slider("Volume", Settings.master_volume, 0.0, 1.0, Settings.set_master)
+	_add_slider("Musica", Settings.music_volume, 0.0, 1.0, Settings.set_music)
+	_add_slider("Sensibilità", Settings.sensitivity, 0.2, 3.0, Settings.set_sensitivity)
+	_add_check("Schermo intero", Settings.fullscreen, Settings.set_fullscreen)
+	var back_btn := Button.new()
+	back_btn.text = "Indietro"
+	back_btn.custom_minimum_size = Vector2(280, 46)
+	back_btn.add_theme_font_size_override("font_size", 24)
+	back_btn.pressed.connect(func() -> void:
+		Settings.save_settings()
+		back.call())
+	_buttons.add_child(back_btn)
+
+
+func _add_slider(label: String, value: float, lo: float, hi: float, on_change: Callable) -> void:
+	var row := VBoxContainer.new()
+	var lbl := Label.new()
+	lbl.text = label
+	lbl.add_theme_font_size_override("font_size", 18)
+	lbl.add_theme_color_override("font_color", Color(0.90, 0.88, 0.76))
+	row.add_child(lbl)
+	var s := HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = 0.01
+	s.value = value
+	s.custom_minimum_size = Vector2(280, 24)
+	s.value_changed.connect(func(v: float) -> void: on_change.call(v))
+	row.add_child(s)
+	_buttons.add_child(row)
+
+
+func _add_check(label: String, value: bool, on_toggle: Callable) -> void:
+	var c := CheckBox.new()
+	c.text = label
+	c.button_pressed = value
+	c.add_theme_font_size_override("font_size", 20)
+	c.toggled.connect(func(on: bool) -> void: on_toggle.call(on))
+	_buttons.add_child(c)
 
 
 func _unhandled_input(event: InputEvent) -> void:

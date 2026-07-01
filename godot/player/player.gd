@@ -129,8 +129,9 @@ func _input(event: InputEvent) -> void:
 		else:
 			_ki_pulse()
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		yaw -= event.relative.x * LOOK_SENS
-		pitch = clampf(pitch - event.relative.y * LOOK_SENS, -PI / 2.0 + 0.05, PI / 2.0 - 0.05)
+		var sens := LOOK_SENS * Settings.sensitivity
+		yaw -= event.relative.x * sens
+		pitch = clampf(pitch - event.relative.y * sens, -PI / 2.0 + 0.05, PI / 2.0 - 0.05)
 
 
 func _physics_process(delta: float) -> void:

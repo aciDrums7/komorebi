@@ -124,6 +124,16 @@ func _stage_systems() -> void:
 	_check("not won: spirits left", not GD.is_won(5, 5, 3))
 	_check("won when complete", GD.is_won(5, 5, 0))
 
+	# Settings autoload is live and applies into the engine without crashing.
+	_check("Settings singleton live", Settings != null)
+	Settings.set_master(0.5)
+	Settings.set_music(0.3)
+	Settings.set_sensitivity(9.0) # clamps to 3
+	_check("sensitivity clamps in engine", absf(Settings.sensitivity - 3.0) < 0.001)
+	Settings.set_fullscreen(false)
+	Settings.apply() # touches AudioServer + the live Audio node
+	_check("master applied to bus", absf(AudioServer.get_bus_volume_db(0) - linear_to_db(0.5)) < 0.5)
+
 
 func _deepest() -> Vector2:
 	var best := Vector2.ZERO

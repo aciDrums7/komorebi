@@ -21,6 +21,7 @@ Quests="*res://core/quests.gd"
 Dialogue="*res://core/dialogue.gd"
 Save="*res://core/save.gd"
 Audio="*res://core/audio.gd"
+Settings="*res://core/settings.gd"
 
 [display]
 

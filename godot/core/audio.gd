@@ -45,3 +45,9 @@ func _advance() -> void:
 # Skip to the next track on demand (e.g. a future "next track" key).
 func skip() -> void:
 	_advance()
+
+
+# Set the music player gain in dB (driven by Settings' music volume).
+func set_gain(db: float) -> void:
+	if _player:
+		_player.volume_db = db
