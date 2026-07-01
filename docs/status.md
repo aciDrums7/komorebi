@@ -23,7 +23,7 @@ foliage/prop models, content breadth, SFX/ambience, and the itch.io store page.
 | **3D art / models** | 2 | Still primitives, but textured; CC0 stylized model packs pending (need manual download) |
 | World / level design | 4 | One biome + torii/pagoda/lantern POIs, textured; koi ambient life; 14 collectible wisps scattered island-wide (some on high ground). No biome variation yet |
 | Animation / rigging | 1 | Procedural koi/motes/wind; no rigged characters |
-| Narrative | 1 | One NPC, a few lines |
+| Narrative | 2 | Two NPCs (hermit: cleanse quest; monk: summit-ascent quest), dialogue; light lore |
 | Build / release | 7 | Win/Mac/Linux export presets + build scripts; all three verified to produce binaries. Needs itch page + butler key (user) |
 | Marketing | 0 | None |
 
