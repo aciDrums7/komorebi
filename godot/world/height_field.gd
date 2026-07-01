@@ -70,6 +70,17 @@ func slope(x: float, z: float) -> float:
 	return minf(1.0, sqrt(hx * hx + hz * hz) / (e * 2.0) * 0.5)
 
 
+# How far the ground at (x,z) sits below the waterline (0 on dry land).
+func submersion(x: float, z: float) -> float:
+	return maxf(0.0, WATER_LEVEL - height(x, z))
+
+
+# Walkable = dry land or shallow enough to wade (ground no deeper than `wade` below
+# water). Used to stop the player walking into the deep lake.
+func walkable(x: float, z: float, wade: float) -> bool:
+	return height(x, z) >= WATER_LEVEL - wade
+
+
 # Analytic surface normal from the height gradient. Shared by terrain across chunk
 # boundaries, so adjacent chunks shade identically — no per-chunk normal seams.
 func normal_at(x: float, z: float) -> Vector3:

@@ -32,6 +32,7 @@ const KI_COOLDOWN := 0.45
 const HEAL_PER_SEC := 3.0   # slow regen when not being touched
 const INTERACT_RANGE := 5.0
 const INTERACT_COS := 0.9   # must look fairly straight at the NPC
+const WADE_DEPTH := 1.1     # can wade this deep; deeper water blocks on-foot movement
 
 signal health_changed(hp: float, max_hp: float)
 signal died
@@ -188,8 +189,20 @@ func _physics_process(delta: float) -> void:
 	if hvel.length() > MAX_HSPEED:
 		hvel = hvel.normalized() * MAX_HSPEED
 
-	position.x += hvel.x * delta
-	position.z += hvel.y * delta
+	# Move — but while grounded, don't walk into deep water. Axis-separated so you can
+	# still slide along the shore. Airborne moves are free, so chained jumps can still
+	# leap across the lake.
+	var nx := position.x + hvel.x * delta
+	var nz := position.z + hvel.y * delta
+	if not on_ground or HeightField.walkable(nx, nz, WADE_DEPTH):
+		position.x = nx
+		position.z = nz
+	else:
+		if HeightField.walkable(nx, position.z, WADE_DEPTH):
+			position.x = nx
+		if HeightField.walkable(position.x, nz, WADE_DEPTH):
+			position.z = nz
+		hvel *= 0.4 # damp against the shoreline
 
 	# Gravity + terrain follow; landing opens the chain window.
 	var ground: float = HeightField.height(position.x, position.z) + EYE
