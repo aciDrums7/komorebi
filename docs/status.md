@@ -18,7 +18,7 @@ foliage/prop models, content breadth, SFX/ambience, and the itch.io store page.
 | Gameplay programming | 7 | FP controller, chained-jump, combat, quests, dialogue, wade-block, save/load, win state — decoupled, tested |
 | Technical art / shaders | 7 | Triplanar PBR terrain, depth water (foam/refraction), HDRI IBL, SDFGI/vol-fog/SSR, wind grass |
 | QA / testing | 8 | Unit→e2e suite; wade-block + splat + AI + quest chain + save + win + settings covered |
-| Audio | 3 | Music playlist + volume settings. No SFX, ambience, spatial sound |
+| Audio | 5 | Music playlist + volume settings; procedural SFX (footstep/ki/poof/chime/click) + looping wind ambience. No footstep-surface variation or spatial water yet |
 | UI / UX | 5 | HUD/dialogue + title/pause/settings menus (volume, sensitivity, fullscreen). Still programmer-art |
 | **3D art / models** | 2 | Still primitives, but textured; CC0 stylized model packs pending (need manual download) |
 | World / level design | 3 | One biome + torii/pagoda/lantern POIs, now textured; koi ambient life. No biome variation yet |
@@ -61,6 +61,9 @@ foliage/prop models, content breadth, SFX/ambience, and the itch.io store page.
 - **Phase 8** shell systems: save/load (player pose+hp, discovered POIs, quest journal);
   title + pause menus; settings (master/music volume, look sensitivity, fullscreen,
   persisted to user://settings.cfg). test_save + test_settings + e2e round-trips.
+- **Phase 7 (audio slice)** procedural SFX: Sfx autoload synthesises WAV clips at boot
+  (footstep, ki whoosh, spirit poof, discovery chime, UI click) + a ping-pong-looped
+  wind ambience bed; wired to ki/footsteps/dissipation/discovery/menus. e2e covered.
 - **Phase 9** release engineering: Win/Mac/Linux export presets; app icon (gold torii
   SVG → .icns); `tools/export.sh` + `tools/install_templates.sh`; all three desktop
   exports verified to produce valid binaries (ELF / universal .app / PE32+). `RELEASE.md`
