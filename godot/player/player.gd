@@ -189,20 +189,19 @@ func _physics_process(delta: float) -> void:
 	if hvel.length() > MAX_HSPEED:
 		hvel = hvel.normalized() * MAX_HSPEED
 
-	# Move — but while grounded, don't walk into deep water. Axis-separated so you can
-	# still slide along the shore. Airborne moves are free, so chained jumps can still
-	# leap across the lake.
-	var nx := position.x + hvel.x * delta
-	var nz := position.z + hvel.y * delta
-	if not on_ground or HeightField.walkable(nx, nz, WADE_DEPTH):
-		position.x = nx
-		position.z = nz
+	# Move — but while grounded, don't walk into deep water (walk_resolve). Airborne
+	# moves are free, so chained jumps can still leap across the lake.
+	var mv := Vector2(hvel.x * delta, hvel.y * delta)
+	if on_ground:
+		var here := Vector2(position.x, position.z)
+		var res := walk_resolve(here, mv)
+		if not res.is_equal_approx(here + mv):
+			hvel *= 0.4 # blocked by the shoreline — damp
+		position.x = res.x
+		position.z = res.y
 	else:
-		if HeightField.walkable(nx, position.z, WADE_DEPTH):
-			position.x = nx
-		if HeightField.walkable(position.x, nz, WADE_DEPTH):
-			position.z = nz
-		hvel *= 0.4 # damp against the shoreline
+		position.x += mv.x
+		position.z += mv.y
 
 	# Gravity + terrain follow; landing opens the chain window.
 	var ground: float = HeightField.height(position.x, position.z) + EYE
@@ -234,6 +233,23 @@ func _physics_process(delta: float) -> void:
 		_jump_buffer = 0.0
 
 	_apply_rig()
+
+
+# Resolve a grounded horizontal move against deep water: take the full move if the
+# target is walkable, else slide along whichever axis stays out of the lake. Pure
+# (only reads HeightField) so it's directly testable.
+func walk_resolve(cur: Vector2, mv: Vector2) -> Vector2:
+	var nx := cur.x + mv.x
+	var nz := cur.y + mv.y
+	if HeightField.walkable(nx, nz, WADE_DEPTH):
+		return Vector2(nx, nz)
+	var rx := cur.x
+	var rz := cur.y
+	if HeightField.walkable(nx, cur.y, WADE_DEPTH):
+		rx = nx
+	if HeightField.walkable(cur.x, nz, WADE_DEPTH):
+		rz = nz
+	return Vector2(rx, rz)
 
 
 func _try_interact() -> void:

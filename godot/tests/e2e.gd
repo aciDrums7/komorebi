@@ -79,6 +79,42 @@ func _stage_systems() -> void:
 	Audio._advance()
 	_check("audio playlist wraps to first track", Audio._idx == 0)
 
+	# Shoreline wade-block. Find the shore beside a deep basin, then try to walk into
+	# the water from there: the move must be reduced and never resolve into deep water.
+	var wade: float = _player.WADE_DEPTH
+	var deep := _deepest()
+	var spawn := Vector2(_player.global_position.x, _player.global_position.z)
+	var toward_land := (spawn - deep).normalized()
+	var shore := deep
+	for _i in range(60):
+		if HeightField.walkable(shore.x, shore.y, wade):
+			break
+		shore += toward_land # step out of the water until we hit walkable shore
+	var into := (deep - shore).normalized() * 6.0
+	var res: Vector2 = _player.walk_resolve(shore, into)
+	_check("shore start is walkable", HeightField.walkable(shore.x, shore.y, wade))
+	_check("wade-block reduces the move into water", not res.is_equal_approx(shore + into))
+	_check("wade-block never lands in deep water", HeightField.walkable(res.x, res.y, wade))
+	# Control: a tiny move on dry land passes through unchanged.
+	var dry: Vector2 = _player.walk_resolve(spawn, Vector2(0.15, 0.0))
+	_check("dry-land move passes through", dry.is_equal_approx(spawn + Vector2(0.15, 0.0)))
+
+
+func _deepest() -> Vector2:
+	var best := Vector2.ZERO
+	var best_y: float = HeightField.height(0.0, 0.0)
+	var r := -240.0
+	while r <= 240.0:
+		var c := -240.0
+		while c <= 240.0:
+			var y: float = HeightField.height(c, r)
+			if y < best_y:
+				best_y = y
+				best = Vector2(c, r)
+			c += 12.0
+		r += 12.0
+	return best
+
 
 func _check(name: String, ok: bool) -> void:
 	if ok:
