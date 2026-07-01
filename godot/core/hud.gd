@@ -18,6 +18,7 @@ var _quest: Label
 var _dialogue: PanelContainer
 var _dialogue_text: Label
 var _prompt: Label
+var _disc: Label
 
 
 func _ready() -> void:
@@ -129,8 +130,25 @@ func _ready() -> void:
 	_dialogue.add_child(_dialogue_text)
 	add_child(_dialogue)
 
+	# Discovery counter, top-right under the spirits line.
+	_disc = Label.new()
+	_disc.anchor_left = 1.0
+	_disc.anchor_right = 1.0
+	_disc.offset_left = -240
+	_disc.offset_top = 50
+	_disc.offset_right = -28
+	_disc.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_disc.add_theme_font_size_override("font_size", 18)
+	_disc.add_theme_color_override("font_color", Color(0.93, 0.86, 0.60))
+	_disc.add_theme_color_override("font_outline_color", Color(0.05, 0.07, 0.06, 0.9))
+	_disc.add_theme_constant_override("outline_size", 5)
+	add_child(_disc)
+
 	Spirits.count_changed.connect(_on_spirits)
 	_on_spirits(Spirits.remaining())
+
+	Pois.discovered.connect(_on_discovered)
+	call_deferred("_refresh_disc")
 
 	Quests.quest_added.connect(_refresh_quest)
 	Quests.quest_updated.connect(_refresh_quest)
@@ -159,6 +177,18 @@ func _on_spirits(remaining: int) -> void:
 	_spirits.text = "Spiriti  %d" % remaining if remaining > 0 else "Quiete"
 
 
+func _refresh_disc() -> void:
+	_disc.text = "Luoghi  %d/%d" % [Pois.discovered_count(), Pois.total()]
+
+
+func _on_discovered(poi_name: String, _count: int, _total: int) -> void:
+	_refresh_disc()
+	# Toast the discovery through the focus label with a star.
+	_shown = poi_name
+	_label.text = "✦  %s" % poi_name
+	_label.modulate.a = 1.0
+
+
 func _refresh_quest(_q: Dictionary = {}) -> void:
 	var q := Quests.tracked()
 	if q.is_empty():
@@ -184,6 +214,8 @@ func _on_dialogue_close() -> void:
 func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	var name := Pois.focused(cam)
+	if name != "":
+		Pois.discover(name) # first look reveals it (emits → toast + counter)
 	if name != "" and name != _shown:
 		_shown = name
 		_label.text = name

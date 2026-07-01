@@ -6,15 +6,48 @@ extends Node
 const MAX_DIST := 600.0
 const FOCUS_MIN_DOT := 0.985 # ~10° cone — must look almost straight at it
 
+signal discovered(poi_name: String, count: int, total: int)
+
 var _pois: Array[Dictionary] = []
+var _found: Dictionary = {} # name -> true (a discovery set)
 
 
 func clear() -> void:
 	_pois.clear()
+	_found.clear()
 
 
 func register(poi_name: String, pos: Vector3) -> void:
 	_pois.append({"name": poi_name, "pos": pos})
+
+
+func total() -> int:
+	return _pois.size()
+
+
+func discovered_count() -> int:
+	return _found.size()
+
+
+func is_discovered(poi_name: String) -> bool:
+	return _found.has(poi_name)
+
+
+# Mark a POI discovered the first time the player looks at it. Returns true if newly
+# discovered (so the HUD can toast it once).
+func discover(poi_name: String) -> bool:
+	if poi_name == "" or _found.has(poi_name) or not _is_registered(poi_name):
+		return false
+	_found[poi_name] = true
+	discovered.emit(poi_name, _found.size(), _pois.size())
+	return true
+
+
+func _is_registered(poi_name: String) -> bool:
+	for p in _pois:
+		if p["name"] == poi_name:
+			return true
+	return false
 
 
 # Core, testable without a Camera3D: which POI sits inside the look cone from `pos`
