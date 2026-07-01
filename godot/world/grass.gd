@@ -16,8 +16,8 @@ const MAX_SLOPE := 0.55 # skip cliffs
 const SHADER := "
 shader_type spatial;
 render_mode cull_disabled, world_vertex_coords, depth_prepass_alpha;
-uniform vec3 root_color : source_color = vec3(0.12, 0.34, 0.16);
-uniform vec3 tip_color : source_color = vec3(0.62, 0.78, 0.36);
+uniform vec3 root_color : source_color = vec3(0.20, 0.42, 0.20);
+uniform vec3 tip_color : source_color = vec3(0.66, 0.82, 0.38);
 uniform float wind_strength = 0.22;
 uniform float wind_speed = 1.1;
 varying float v_h;
@@ -40,6 +40,9 @@ void fragment() {
 	col *= 0.85 + 0.3 * v_tint;          // per-blade brightness variance
 	ALBEDO = col;
 	ROUGHNESS = 0.9;
+	// A soft emission floor so a blade never crushes to black in the dense AO/shadow
+	// pockets — keeps the tuft reading as lush translucent grass.
+	EMISSION = col * 0.18;
 }
 "
 
@@ -81,6 +84,10 @@ func _ready() -> void:
 		mm.set_instance_custom_data(i, Color(rng.randf(), 0.0, 0.0, 0.0))
 
 	multimesh = mm
+
+	# Near-field decoration: don't cast shadows. 70k dense blades self-shadowing turns
+	# the tuft bases near-black; without it they read as clean, lush lit grass.
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	var shader := Shader.new()
 	shader.code = SHADER

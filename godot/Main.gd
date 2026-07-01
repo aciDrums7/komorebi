@@ -73,8 +73,8 @@ func _build_environment() -> void:
 	# Low golden sun: warm key light raking across the slopes for long shadows.
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-32.0, -125.0, 0.0)
-	sun.light_energy = 1.55
-	sun.light_color = Color(1.0, 0.88, 0.72)
+	sun.light_energy = 2.0
+	sun.light_color = Color(1.0, 0.86, 0.68)
 	sun.light_angular_distance = 1.2 # soft penumbra
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 400.0
@@ -91,13 +91,13 @@ func _build_environment() -> void:
 	var sky := Sky.new()
 	var sky_mat := PanoramaSkyMaterial.new()
 	sky_mat.panorama = load("res://assets/sky/dawn.hdr")
-	sky_mat.energy_multiplier = 1.9 # lift the soft dawn to a luminous morning mist
+	sky_mat.energy_multiplier = 1.35 # luminous dawn without blowing the scene to pale
 	sky.sky_material = sky_mat
 	env.sky = sky
 	env.sky_custom_fov = 0.0
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 1.0
+	env.ambient_light_energy = 0.6 # lower flat fill so the sun carves real contrast
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 
 	# Global illumination: one real bounce of warm light into the shadows.
@@ -115,12 +115,19 @@ func _build_environment() -> void:
 
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_white = 1.6
-	env.tonemap_exposure = 1.15
+	env.tonemap_exposure = 1.0
+
+	# Colour grade: a touch more saturation + contrast pulls the scene from pale/washed
+	# toward the rich-stylized target.
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.18
+	env.adjustment_contrast = 1.07
+	env.adjustment_brightness = 1.0
 
 	env.glow_enabled = true
-	env.glow_intensity = 0.35
-	env.glow_bloom = 0.12
-	env.glow_hdr_threshold = 1.1
+	env.glow_intensity = 0.3
+	env.glow_bloom = 0.1
+	env.glow_hdr_threshold = 1.2
 
 	env.ssao_enabled = true
 	env.ssao_intensity = 1.6
@@ -144,7 +151,7 @@ func _build_environment() -> void:
 	# Thin volumetric layer for raked god-rays only — low density so it reads as
 	# light shafts, not soup.
 	env.volumetric_fog_enabled = true
-	env.volumetric_fog_density = 0.004
+	env.volumetric_fog_density = 0.0022
 	env.volumetric_fog_albedo = Color(0.92, 0.90, 0.86)
 	env.volumetric_fog_emission = Color(0.0, 0.0, 0.0)
 	env.volumetric_fog_gi_inject = 0.8
