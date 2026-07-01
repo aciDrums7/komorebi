@@ -124,6 +124,15 @@ func _stage_systems() -> void:
 	_check("not won: spirits left", not GD.is_won(5, 5, 3))
 	_check("won when complete", GD.is_won(5, 5, 0))
 
+	# Monk summit-reach rule (near the peak axis AND high on the cone).
+	var Monk = preload("res://world/npc_monk.gd")
+	var px: float = HeightField.PEAK_X
+	var pz: float = HeightField.PEAK_Z
+	_check("at peak + high reaches", Monk.at_summit(Vector3(px + 2, 120, pz - 2), px, pz))
+	_check("near axis but low fails", not Monk.at_summit(Vector3(px + 2, 40, pz - 2), px, pz))
+	_check("high but off-axis fails", not Monk.at_summit(Vector3(px + 120, 120, pz + 240), px, pz))
+	_check("just outside radius fails", not Monk.at_summit(Vector3(px + 45, 120, pz), px, pz))
+
 	# Settings autoload is live and applies into the engine without crashing.
 	_check("Settings singleton live", Settings != null)
 	Settings.set_master(0.5)

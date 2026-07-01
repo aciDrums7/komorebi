@@ -30,6 +30,9 @@ func _ready() -> void:
 	var npc: Node3D = preload("res://world/npc.gd").new()
 	add_child(npc)
 
+	var monk: Node3D = preload("res://world/npc_monk.gd").new()
+	add_child(monk)
+
 	var hud: CanvasLayer = preload("res://core/hud.gd").new()
 	add_child(hud)
 
