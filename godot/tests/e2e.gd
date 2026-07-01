@@ -99,6 +99,24 @@ func _stage_systems() -> void:
 	var dry: Vector2 = _player.walk_resolve(spawn, Vector2(0.15, 0.0))
 	_check("dry-land move passes through", dry.is_equal_approx(spawn + Vector2(0.15, 0.0)))
 
+	# Save/load round-trip through the real singletons + file.
+	Save.clear()
+	Pois.register("SaveTarget", Vector3(1, 2, 3))
+	Pois.discover("SaveTarget")
+	Quests.add("save_q", "T", "obj", 5)
+	Quests.advance("save_q", 2)
+	Save.save_game()
+	_check("save file written", Save.has_save())
+	var raw: Dictionary = Save.read()
+	_check("save has discovered SaveTarget", (raw.get("discovered", []) as Array).has("SaveTarget"))
+	_check("save has player pose", raw.has("player") and raw["player"].has("hp"))
+	# Wipe live quest state, then load it back.
+	Quests.restore([])
+	_check("quest wiped before load", not Quests.active.has("save_q"))
+	Save.load_into_game()
+	_check("quest restored from save", Quests.active.has("save_q") and Quests.active["save_q"]["progress"] == 2)
+	Save.clear()
+
 
 func _deepest() -> Vector2:
 	var best := Vector2.ZERO

@@ -16,6 +16,7 @@ Pois="*res://world/pois.gd"
 Spirits="*res://world/spirits.gd"
 Quests="*res://core/quests.gd"
 Dialogue="*res://core/dialogue.gd"
+Save="*res://core/save.gd"
 Audio="*res://core/audio.gd"
 
 [display]

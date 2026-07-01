@@ -29,7 +29,12 @@ func show_main() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_title.text = "Komorebi"
-	_render_buttons([["Esplora", start_game], ["Esci", _quit]])
+	var items := []
+	if Save.has_save():
+		items.append(["Continua", _continue])
+	items.append(["Esplora", start_game])
+	items.append(["Esci", _quit])
+	_render_buttons(items)
 	_panel.visible = true
 
 
@@ -45,8 +50,20 @@ func pause() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_title.text = "Pausa"
-	_render_buttons([["Riprendi", start_game], ["Menu principale", show_main], ["Esci", _quit]])
+	_render_buttons([["Riprendi", start_game], ["Salva", _save],
+		["Menu principale", show_main], ["Esci", _quit]])
 	_panel.visible = true
+
+
+func _continue() -> void:
+	start_game()
+	Save.load_into_game()
+
+
+func _save() -> void:
+	Save.save_game()
+	# Brief confirmation on the title line.
+	_title.text = "Salvato ✓"
 
 
 func _unhandled_input(event: InputEvent) -> void:

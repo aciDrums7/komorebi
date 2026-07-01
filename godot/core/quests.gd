@@ -38,6 +38,29 @@ func is_done(id: String) -> bool:
 	return active.has(id) and active[id]["done"]
 
 
+# --- Save/load ---
+
+# Serialisable list of the quest journal (order preserved).
+func snapshot() -> Array:
+	var out: Array = []
+	for id in _order:
+		var q: Dictionary = active[id]
+		out.append({"id": q["id"], "title": q["title"], "objective": q["objective"],
+			"target": q["target"], "progress": q["progress"], "done": q["done"]})
+	return out
+
+
+func restore(list: Array) -> void:
+	active.clear()
+	_order.clear()
+	for q in list:
+		var d := {"id": q["id"], "title": q["title"], "objective": q["objective"],
+			"target": int(q["target"]), "progress": int(q["progress"]), "done": bool(q["done"])}
+		active[d["id"]] = d
+		_order.append(d["id"])
+		quest_added.emit(d)
+
+
 # The most recently added not-yet-done quest, for a single-line HUD tracker.
 func tracked() -> Dictionary:
 	for i in range(_order.size() - 1, -1, -1):

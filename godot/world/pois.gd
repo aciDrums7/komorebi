@@ -50,6 +50,19 @@ func _is_registered(poi_name: String) -> bool:
 	return false
 
 
+# --- Save/load ---
+
+func discovered_list() -> Array:
+	return _found.keys()
+
+
+func restore_discovered(names: Array) -> void:
+	for n in names:
+		if _is_registered(n):
+			_found[n] = true
+	discovered.emit("", _found.size(), _pois.size()) # nudge the HUD counter
+
+
 # Core, testable without a Camera3D: which POI sits inside the look cone from `pos`
 # along unit `fwd`. Returns "" if none. Ties broken by most-centered.
 func focused_at(pos: Vector3, fwd: Vector3) -> String:
